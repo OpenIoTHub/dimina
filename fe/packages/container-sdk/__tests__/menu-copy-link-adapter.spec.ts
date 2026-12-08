@@ -41,6 +41,7 @@ describe('the "复制链接" quick action is built from the urlSync adapter\'s b
 	let mount: HTMLElement
 
 	beforeEach(() => {
+		;(globalThis as { __DIMINA_LOCALE__?: string }).__DIMINA_LOCALE__ = 'zh'
 		installFetchMock()
 		resetFakeWorker()
 		mount = document.createElement('div')

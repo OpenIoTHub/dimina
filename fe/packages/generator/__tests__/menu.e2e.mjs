@@ -41,7 +41,7 @@ try {
 			await page.setViewportSize({ width, height: 950 })
 			await openMenu()
 			const menu = isolated().locator('.dimina-mini-app-menu.show')
-			const cancel = menu.getByRole('button', { name: '取消', exact: true })
+			const cancel = menu.locator('.dimina-mini-app-menu__footer-btn--cancel')
 			await menu.waitFor()
 			await menu.evaluate(async element => { element.getBoundingClientRect(); await Promise.all(element.getAnimations().map(animation => animation.finished)) })
 			if (artifacts) await page.locator('#iphone').screenshot({ path: `${artifacts}/menu-${width}.png` })
@@ -56,7 +56,7 @@ try {
 		await openMenu()
 		const menu = isolated().locator('.dimina-mini-app-menu.show')
 		assert.equal(await menu.evaluate(element => getComputedStyle(element).overflowY), 'auto')
-		const cancel = menu.getByRole('button', { name: '取消', exact: true })
+		const cancel = menu.locator('.dimina-mini-app-menu__footer-btn--cancel')
 		await cancel.scrollIntoViewIfNeeded()
 		const shortMenu = await menu.boundingBox(), shortFooter = await cancel.boundingBox()
 		assert.ok(shortFooter.y + shortFooter.height <= shortMenu.y + shortMenu.height, 'The footer can be reached in short embedded viewports')
@@ -69,7 +69,7 @@ try {
 		for (const close of ['menu', 'capsule', 'api']) {
 			if (close === 'menu') {
 				await openMenu()
-				await isolated().getByRole('button', { name: '关闭小程序' }).evaluate(element => element.click())
+				await isolated().locator('[data-action="close"]').evaluate(element => element.click())
 			}
 			else if (close === 'capsule') await isolated().locator('.dimina-mini-app-navigation__actions-close').evaluate(element => element.click())
 			else await screen().getByText('Exit API', { exact: true }).click()

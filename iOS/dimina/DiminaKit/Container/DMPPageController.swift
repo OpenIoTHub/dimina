@@ -638,7 +638,7 @@ public class DMPPageController: UIViewController {
 
         let iconLabel = UILabel()
         iconLabel.translatesAutoresizingMaskIntoConstraints = false
-        iconLabel.text = String(appConfig.appName.prefix(1)).isEmpty ? "小" : String(appConfig.appName.prefix(1))
+        iconLabel.text = String(appConfig.appName.prefix(1)).isEmpty ? DMPMenuText.text("mark") : String(appConfig.appName.prefix(1))
         iconLabel.textAlignment = .center
         iconLabel.font = .systemFont(ofSize: 18, weight: .medium)
         iconLabel.textColor = UIColor(red: 138 / 255, green: 138 / 255, blue: 138 / 255, alpha: 1)
@@ -654,7 +654,7 @@ public class DMPPageController: UIViewController {
 
         let subtitleLabel = UILabel()
         subtitleLabel.translatesAutoresizingMaskIntoConstraints = false
-        subtitleLabel.text = "小程序"
+        subtitleLabel.text = DMPMenuText.text("kind")
         subtitleLabel.font = .systemFont(ofSize: 14)
         subtitleLabel.textColor = UIColor(red: 154 / 255, green: 154 / 255, blue: 154 / 255, alpha: 1)
 
@@ -676,13 +676,13 @@ public class DMPPageController: UIViewController {
         let symbolConfiguration = UIImage.SymbolConfiguration(pointSize: 24, weight: .medium)
 
         let reenterItem = makeMiniProgramMenuItem(
-            title: "重新进入\n小程序",
+            title: DMPMenuText.text("reenter"),
             image: UIImage(systemName: "arrow.clockwise", withConfiguration: symbolConfiguration)?
                 .withTintColor(iconColor, renderingMode: .alwaysOriginal) ?? UIImage(),
             action: #selector(miniProgramMenuReenterTapped)
         )
         let closeItem = makeMiniProgramMenuItem(
-            title: "关闭小程序",
+            title: DMPMenuText.text("close"),
             image: UIImage(systemName: "xmark", withConfiguration: symbolConfiguration)?
                 .withTintColor(iconColor, renderingMode: .alwaysOriginal) ?? UIImage(),
             action: #selector(miniProgramMenuCloseTapped)
@@ -700,7 +700,7 @@ public class DMPPageController: UIViewController {
 
         let cancelButton = UIButton(type: .custom)
         cancelButton.translatesAutoresizingMaskIntoConstraints = false
-        cancelButton.setTitle("取消", for: .normal)
+        cancelButton.setTitle(DMPMenuText.text("cancel"), for: .normal)
         cancelButton.setTitleColor(UIColor(red: 87 / 255, green: 107 / 255, blue: 149 / 255, alpha: 1), for: .normal)
         cancelButton.titleLabel?.font = .systemFont(ofSize: 18)
         cancelButton.addTarget(self, action: #selector(dismissMiniProgramMenu), for: .touchUpInside)

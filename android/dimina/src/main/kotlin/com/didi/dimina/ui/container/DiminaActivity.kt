@@ -2273,7 +2273,7 @@ class DiminaActivity : ComponentActivity() {
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = appName.take(1).ifBlank { "小" },
+                            text = appName.take(1).ifBlank { DiminaMenuText.text("mark") },
                             fontSize = 18.sp,
                             color = Color(0xFF8A8A8A),
                             fontWeight = FontWeight.Medium
@@ -2287,7 +2287,7 @@ class DiminaActivity : ComponentActivity() {
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = "小程序",
+                            text = DiminaMenuText.text("kind"),
                             fontSize = 14.sp,
                             color = Color(0xFF9A9A9A)
                         )
@@ -2303,16 +2303,16 @@ class DiminaActivity : ComponentActivity() {
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     MiniProgramMenuItem(
-                        label = "重新进入\n小程序",
+                        label = DiminaMenuText.text("reenter"),
                         icon = Icons.Filled.Refresh,
-                        contentDescription = "重新进入小程序",
+                        contentDescription = DiminaMenuText.text("reenterA11y"),
                         onClick = onReenterClick,
                         modifier = Modifier.width(78.dp)
                     )
                     MiniProgramMenuItem(
-                        label = "关闭小程序",
+                        label = DiminaMenuText.text("close"),
                         icon = Icons.Filled.Close,
-                        contentDescription = "关闭小程序",
+                        contentDescription = DiminaMenuText.text("close"),
                         onClick = onCloseClick,
                         modifier = Modifier.width(78.dp)
                     )
@@ -2320,7 +2320,7 @@ class DiminaActivity : ComponentActivity() {
 
                 HorizontalDivider(color = Color(0xFFEDEDED), thickness = 1.dp)
                 Text(
-                    text = "取消",
+                    text = DiminaMenuText.text("cancel"),
                     fontSize = 18.sp,
                     color = Color(0xFF576B95),
                     textAlign = TextAlign.Center,

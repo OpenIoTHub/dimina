@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 )
@@ -220,6 +221,26 @@ func (s *resourceServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if info, err := fs.Stat(s.assets, path); err == nil && !info.IsDir() {
 			w.Header().Set("Cache-Control", "private, max-age=31536000, immutable")
 		}
+	}
+	// The host passes the app language. HTML documents learn it before the
+	// container script reads __DIMINA_LOCALE__. Other files keep range requests.
+	if locale := os.Getenv("DIMINA_LOCALE"); locale != "" && (path == "index.html" || strings.HasSuffix(path, ".html")) {
+		data, err := fs.ReadFile(s.assets, path)
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		page := string(data)
+		script := "<script>globalThis.__DIMINA_LOCALE__=" + strconv.Quote(locale) + "</script>"
+		if i := strings.Index(page, "<head>"); i >= 0 {
+			page = page[:i+len("<head>")] + script + page[i+len("<head>"):]
+		} else {
+			page = script + page
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+		_, _ = w.Write([]byte(page))
+		return
 	}
 	// fs.FS-backed serving supports the range requests made by audio/video.
 	http.StripPrefix(s.prefix, http.FileServerFS(s.assets)).ServeHTTP(w, r)

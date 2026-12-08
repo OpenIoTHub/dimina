@@ -12,6 +12,7 @@ import { WebSocketManager } from '../../core/webSocketManager.js'
 import { readWebCompressedFile, readWebFile, readWebFileData, saveWebFile } from '../../core/webFileSystem.js'
 import { DEFAULT_VIRTUAL_FILE_PREFIX, resolveStorageAdapter } from '../../config.js'
 import { mergePageConfig, queryPath, readFile, sleep, uuid } from '../../utils/util.js'
+import { menuFormat, menuText } from './menuI18n.js'
 import { Navigator } from './navigator.js'
 
 // 等待元素上指定 transition property 结束，带超时兜底防止动画未触发时永久阻塞
@@ -515,7 +516,7 @@ export class MiniApp {
 		}
 		catch {
 			this.showToast({
-				title: '复制失败',
+				title: menuText('copyFailed'),
 				icon: 'none',
 			})
 		}
@@ -545,9 +546,9 @@ export class MiniApp {
 		// 另一个页面之后就与地址栏实际同步的栈根分道扬镳，拼出来的链接会跟地址栏对不上。
 		const shareUrl = this.parent?.urlSync?.buildShareUrl?.(this.appId, this.getPageStack())
 
-		name.textContent = this.appInfo.name || '未命名小程序'
-		appId.textContent = `AppID：${this.appId || '--'}`
-		desc.textContent = `当前页面：${pagePath || '--'}`
+		name.textContent = this.appInfo.name || menuText('unnamed')
+		appId.textContent = menuFormat('appId', { id: this.appId || '--' })
+		desc.textContent = menuFormat('page', { path: pagePath || '--' })
 		logo.hidden = !this.appInfo.logo
 		if (this.appInfo.logo) logo.src = this.appInfo.logo
 		else logo.removeAttribute('src')
@@ -555,13 +556,15 @@ export class MiniApp {
 		const quickActionItems = [
 			...(shareUrl
 				? [{
-						label: '复制链接',
+						label: menuText('copyLink'),
+						action: 'copy',
 						icon: '↗',
-						handler: () => this.copyText(shareUrl, '链接已复制'),
+						handler: () => this.copyText(shareUrl, menuText('copied')),
 					}]
 				: []),
 			{
-				label: '重新进入',
+				label: menuText('reenterShort'),
+				action: 'reenter',
 				icon: '↻',
 				handler: () => {
 					this.closeMiniAppMenu()
@@ -571,7 +574,8 @@ export class MiniApp {
 				},
 			},
 			{
-				label: '关闭小程序',
+				label: menuText('close'),
+				action: 'close',
 				icon: '×',
 				danger: true,
 				handler: () => this.closeMiniProgram(),
@@ -584,7 +588,7 @@ export class MiniApp {
 
 		quickActions.innerHTML = quickActionItems
 			.map((item, index) => `
-				<button type="button" class="dimina-mini-app-menu__quick-action${item.danger ? ' is-danger' : ''}" data-quick-index="${index}">
+				<button type="button" class="dimina-mini-app-menu__quick-action${item.danger ? ' is-danger' : ''}" data-quick-index="${index}" data-action="${item.action}">
 					<span class="dimina-mini-app-menu__quick-action-icon">${item.icon}</span>
 					<span class="dimina-mini-app-menu__quick-action-label">${item.label}</span>
 				</button>
@@ -594,6 +598,8 @@ export class MiniApp {
 		quickActions.querySelectorAll<HTMLElement>('[data-quick-index]').forEach((node, index) => {
 			node.onclick = () => quickActionItems[index].handler()
 		})
+		const cancel = this.el.querySelector<HTMLElement>('.dimina-mini-app-menu__footer-btn--cancel')
+		if (cancel) cancel.textContent = menuText('cancel')
 	}
 
 	openMiniAppMenu(): void {
