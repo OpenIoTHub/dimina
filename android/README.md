@@ -1,38 +1,39 @@
 # Dimina Android SDK
+[简体中文](README.zh-CN.md)
 
 [![dimina](https://jitpack.io/v/didi/dimina.svg)](https://jitpack.io/#didi/dimina)
 
-## 系统要求
+## System requirements
 
-- Android SDK: 最低 API 26 (Android 8.0)
+- Android SDK: minimum API 26 (Android 8.0)
 - Java 17
 - Android Gradle Plugin 8.0+
-- 仅支持 ARM64 架构 (arm64-v8a)
+- ARM64 only (arm64-v8a)
 
-## 快速接入
+## Quick integration
 
-### 步骤 1: 添加 JitPack 仓库
+### Step 1: Add the JitPack repository
 
-在项目根目录的 `settings.gradle` 或 `settings.gradle.kts` 文件中添加：
+Add the following to `settings.gradle` or `settings.gradle.kts` in the project root:
 
 ```kotlin
 dependencyResolutionManagement {
     repositories {
-        // 其他仓库...
+        // other repositories...
         maven { url = uri("https://jitpack.io") }
     }
 }
 ```
 
-### 步骤 2: 添加依赖
+### Step 2: Add the dependency
 
-在应用模块的 `build.gradle` 或 `build.gradle.kts` 文件中添加：
+Add the following to `build.gradle` or `build.gradle.kts` in the application module:
 
 #### Groovy DSL
 
 ```groovy
 dependencies {
-    // Dimina 核心库
+    // Dimina core library
     implementation 'com.github.didi.dimina:dimina:latest.release'
 }
 ```
@@ -41,14 +42,14 @@ dependencies {
 
 ```kotlin
 dependencies {
-    // Dimina 核心库
+    // Dimina core library
     implementation("com.github.didi.dimina:dimina:latest.release")
 }
 ```
 
-### 步骤 3: 初始化 SDK
+### Step 3: Initialize the SDK
 
-在应用的 `Application` 类中初始化 Dimina SDK：
+Initialize the Dimina SDK in the application's `Application` class:
 
 ```kotlin
 import com.didi.dimina.Dimina
@@ -58,10 +59,10 @@ class MyApplication : Application() {
         super.onCreate()
 
         Dimina.init(this, Dimina.DiminaConfig.Builder()
-            // 是否启用调试模式：影响日志显示，并允许 pageFrame 初始化 vConsole
-            // 调试模式不检测 App 是否已更新，都会进入 JSSDK 和 JSApp 的更新检测逻辑
+            // Debug mode: controls log output and lets pageFrame initialize vConsole
+            // Debug mode skips the "app already up to date" check and always runs JSSDK and JSApp update detection
             .setDebugMode(true)
-            // 可选：必须在 SDK 初始化时设置，原生路径解析与逻辑层会使用同一前缀
+            // Optional: must be set during SDK init; native path resolution and the logic layer share this prefix
             .setVirtualFilePrefix("host-file://")
             .build()
         )
@@ -69,34 +70,33 @@ class MyApplication : Application() {
 }
 ```
 
-#### 调试模式与 vConsole
+#### Debug mode and vConsole
 
-在 `Dimina.init` 前配置 `setDebugMode(true)` 时，SDK 会在加载 pageFrame 时追加 `?vconsole=1`。该开关由宿主控制，对 Debug 和 Release AAR 均生效，默认关闭。JSSDK 直接依赖 vConsole，并随 pageFrame 静态同步打包；只有检测到该启用标记时，pageFrame 才会在 render 初始化前同步初始化 vConsole。
+When `setDebugMode(true)` is configured before `Dimina.init`, the SDK appends `?vconsole=1` while loading pageFrame. The host controls this switch. It applies to both Debug and Release AARs, and it is off by default. The JSSDK depends on vConsole directly and bundles it with pageFrame statically and synchronously. pageFrame initializes vConsole synchronously, before render initialization, only when that enable flag is detected.
 
-调试模式下，逻辑线程的 `console.log/info/warn/error/debug` 会转发到 vConsole，`wx.request` 的请求和成功/失败结果显示在 Network 面板。启动阶段日志会暂存，待页面渲染通道就绪后送达（最多 200 条）。
+In debug mode, `console.log/info/warn/error/debug` from the logic thread is forwarded to vConsole, and `wx.request` requests together with their success or failure results appear in the Network panel. Logs from the startup phase are buffered and delivered after the page render channel is ready (at most 200 entries).
 
-`MiniProgram Storage` 面板通过小程序 Storage API 读取当前 appId 的原生 MMKV 数据，包含现行存储和旧版存储中仍有效的键值，打开面板或点击 Refresh 时刷新；支持以 JSON 新增、编辑值和确认删除，成功后重新读取 MMKV；操作立即生效。vConsole 自带的 Storage 面板仍表示 WebView 的浏览器存储。上述逻辑线程采集仅在 Android SDK `setDebugMode(true)` 时启用；目前不包含 `uploadFile`、`downloadFile` 和 WebSocket 流量。
+The `MiniProgram Storage` panel reads the current appId's native MMKV data through the mini program Storage API, including keys that are still valid in current storage and in legacy storage. It refreshes when the panel opens or when Refresh is clicked. It supports adding, editing, and confirming deletion as JSON, then reads MMKV again after success. Operations take effect immediately. vConsole's built-in Storage panel still represents the WebView's browser storage. The logic-thread collection above is enabled only when the Android SDK has `setDebugMode(true)`. `uploadFile`, `downloadFile`, and WebSocket traffic are not included yet.
 
+### Step 4: Launch a mini program
 
-### 步骤 4: 启动小程序
+Place the compiled mini program archive in the `app/src/main/assets/jsapp` folder. Name each folder with the mini program ID. The sample project in this repository copies resources from the root `shared/jsapp` into that directory at build time. Each mini program folder must contain:
 
-将编译好的小程序压缩包放入 `app/src/main/assets/jsapp` 文件夹，文件夹以小程序 ID 命名。仓库示例工程会在构建时从根目录 `shared/jsapp` 自动复制资源到该目录。每个小程序文件夹需包含以下内容：
-
-1. `config.json` - 小程序配置文件，包含以下字段：
+1. `config.json` - the mini program configuration file, with these fields:
 
 ```json5
 {
-  "appId": "wx92269e3b2f304afc", // 小程序唯一标识
-  "name": "小程序名称",
-  "path": "example/index", // 小程序入口路径
-  "versionCode": 1, // 启动小程序时会根据版本号确认是否需要更新
+  "appId": "wx92269e3b2f304afc", // unique mini program id
+  "name": "Mini program name",
+  "path": "example/index", // mini program entry path
+  "versionCode": 1, // on launch, the version decides whether an update is required
   "versionName": "1.0.0"
 }
 ```
 
-2. `[appId].zip` - 小程序代码包，文件名需与 appId 一致
+2. `[appId].zip` - the mini program code package. The file name must match the appId.
 
-目录结构示例：
+Example layout:
 
 ```txt
 assets/
@@ -109,46 +109,46 @@ assets/
           └── wxbaf4b47de04f1d8a.zip
 ```
 
-内置包会在启动时按 `versionCode` 解压到应用沙盒目录后运行。动态下发、远程下载和 `wx.getUpdateManager` 的职责边界请参考[小程序包更新说明](../docs/MiniProgram-Update.md)。
+A built-in package is extracted by `versionCode` into the application sandbox directory at startup, then run from there. The responsibility boundary for dynamic delivery, remote download, and `wx.getUpdateManager` is described in [Mini program package updates](../docs/MiniProgram-Update.md).
 
-启动小程序：
+Launch a mini program:
 
 ```kotlin
-// 从 config.json 文件创建 MiniProgram 对象
+// Create a MiniProgram from config.json
 val miniProgram = MiniProgram(
-    appId = "wx92269e3b2f304afc",  // 小程序唯一标识
-    name = "小程序名称",      // 小程序名称
-    versionCode = 1,            // 版本号
-    versionName = "1.0.0",      // 版本名称
-    path = "example/index",      // 小程序入口路径
-    // updateManifestUrl = "https://example.com/jsapp/wx92269e3b2f304afc.json" // 可选：远程更新 manifest
+    appId = "wx92269e3b2f304afc",  // unique mini program id
+    name = "Mini program name",      // mini program name
+    versionCode = 1,            // version code
+    versionName = "1.0.0",      // version name
+    path = "example/index",      // mini program entry path
+    // updateManifestUrl = "https://example.com/jsapp/wx92269e3b2f304afc.json" // optional: remote update manifest
 )
 
-// 启动小程序
+// Launch the mini program
 Dimina.getInstance().startMiniProgram(context, miniProgram)
 ```
 
-宿主主动关闭小程序时，调用生命周期安全的关闭入口：
+When the host closes a mini program itself, call the lifecycle-safe close entry:
 
 ```kotlin
 val accepted = Dimina.getInstance().closeMiniProgram("wx92269e3b2f304afc")
 
-// 主线程销毁全部小程序实例，保留持久化数据
+// On the main thread, destroy every mini program instance and keep persistent data
 Dimina.getInstance().destroyAllMiniPrograms()
 ```
 
-该方法必须在主线程调用。返回 `true` 表示运行中的页面已接受退出请求；返回 `false` 表示 `appId` 为空或当前没有对应 Activity。不要直接调用 `Activity.finish()` 或 `MiniApp.clear()`，否则会绕过退出生命周期和跨小程序来源恢复。
+This method must be called on the main thread. A return value of `true` means the running page accepted the exit request. A return value of `false` means `appId` is empty or there is no corresponding Activity. Do not call `Activity.finish()` or `MiniApp.clear()` directly. That bypasses the exit lifecycle and cross-mini-program source restoration.
 
-卸载已安装包时，默认保留小程序 Storage 和持久文件；传入 `clearUserData = true` 才会一并清除：
+Uninstalling an installed package keeps mini program Storage and persistent files by default. Pass `clearUserData = true` to clear them as well:
 
 ```kotlin
 Dimina.getInstance().uninstallMiniProgram("wx92269e3b2f304afc")
 Dimina.getInstance().uninstallMiniProgram("wx92269e3b2f304afc", clearUserData = true)
 ```
 
-并发更新、待更新包清理和各端完整行为见[小程序包更新说明](../docs/MiniProgram-Update.md)。
+Concurrent updates, cleanup of packages waiting to be applied, and the full behavior on each platform are described in [Mini program package updates](../docs/MiniProgram-Update.md).
 
-## 模块说明
+## Modules
 
-- **dimina**: 核心库，包含小程序运行环境、UI 组件和生命周期管理
-- **engine-qjs**: QuickJS JavaScript 引擎，提供 JS 执行环境
+- **dimina**: the core library, including the mini program runtime, UI components, and lifecycle management
+- **engine-qjs**: the QuickJS JavaScript engine, which provides the JS execution environment

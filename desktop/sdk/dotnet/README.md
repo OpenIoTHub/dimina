@@ -1,6 +1,7 @@
 # Dimina.Desktop
+[简体中文](README.zh-CN.md)
 
-在 .NET 客户端中以独立窗口打开 Dimina 小程序，适用于 WPF、WinForms 和其他兼容 .NET Standard 2.0 的宿主。
+Open Dimina mini programs in standalone windows from a .NET client. This fits WPF, WinForms, and other hosts that are compatible with .NET Standard 2.0.
 
 ```csharp
 using Dimina.Desktop;
@@ -11,9 +12,9 @@ var dimina = await DiminaDesktop.StartAsync(new DesktopOptions {
     DataDir = dataDir,
 });
 var window = await dimina.OpenAppAsync(new OpenAppOptions { AppId = "your-app-id" });
-// 客户端退出时：await dimina.DisposeAsync();
+// When the client exits: await dimina.DisposeAsync();
 ```
 
-调用库不包含原生运行时。请从同版本 GitHub Release 下载目标平台的完整 SDK 包，将运行时和小程序编译产物随客户端分发。
+The binding does not include the native runtime. Download the full SDK package for the target platform from the GitHub Release of the same version, and ship the runtime and the compiled mini program output with the client.
 
-完整配置、原生能力、平台依赖和生命周期说明见 [SDK 接入文档](https://github.com/didi/dimina/blob/main/desktop/sdk/README.md)。
+Configuration, native capabilities, platform dependencies, and lifecycle behavior are documented in the [SDK integration guide](https://github.com/didi/dimina/blob/main/desktop/sdk/README.md).

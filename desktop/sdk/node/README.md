@@ -1,25 +1,26 @@
 # @dimina/desktop-sdk
+[简体中文](README.zh-CN.md)
 
-供 Node.js / Electron 主进程和 Tauri 前端调用的 Dimina 独立窗口容器 SDK。Node/Electron 入口零 npm 运行时依赖，使用配套的桌面运行时；不会自动下载或安装运行时。
+Dimina standalone-window container SDK for the Node.js / Electron main process and for Tauri frontends. The Node/Electron entry has no npm runtime dependencies and uses the matching desktop runtime. It does not download or install a runtime on its own.
 
 ```js
 import { Dimina } from '@dimina/desktop-sdk'
 
 const desktop = await Dimina.start({ runtimePath, packagesDir, dataDir })
-const window = await desktop.openApp({ appId: 'your-app-id', name: '我的小程序' })
+const window = await desktop.openApp({ appId: 'your-app-id', name: 'My mini program' })
 await window.focus()
 await window.close()
 await desktop.dispose()
 ```
 
-三个目录/文件路径都必须是绝对路径。`runtimePath` 在 macOS 指向完整 `.app` 内的可执行文件；Windows 指向配套 `.exe`；Linux 指向配套可执行文件。`packagesDir` 包含按 appId 命名的 Dimina 编译产物目录，`dataDir` 由当前产品独占。
+All three directory or file paths must be absolute. On macOS, `runtimePath` points at the executable inside the complete `.app`. On Windows it points at the matching `.exe`. On Linux it points at the matching executable. `packagesDir` contains Dimina compiled-output directories named by appId. `dataDir` belongs exclusively to the current product.
 
-还提供 `windows()`、`closeAll()`、`importApp(absolutePath)`。重复打开同 appId 会复用已有窗口；首次打开可传 `path` 指定入口。客户端退出时等待 `dispose()`，不要把 SDK 实例暴露给 renderer 或小程序。
+Also provided: `windows()`, `closeAll()`, and `importApp(absolutePath)`. Opening the same appId again reuses the existing window. The first open may pass `path` to choose the entry. Wait for `dispose()` when the client exits. Do not expose the SDK instance to a renderer or to a mini program.
 
-主进程可用 `await desktop.registerApi(name, handler, { appIds, timeoutMs })` 注册原生能力，为移动 SDK 已有 API 提供桌面原生实现。处理器接收 `(params, { appId, windowId, signal })`，返回 JSON 对象或 Promise；异步操作可使用 `signal` 参与取消。
+The main process can register a native capability with `await desktop.registerApi(name, handler, { appIds, timeoutMs })`, supplying a desktop native implementation for an API the mobile SDK already has. The handler receives `(params, { appId, windowId, signal })` and returns a JSON object or a Promise. Asynchronous work can use `signal` to take part in cancellation.
 
-完整构建、平台依赖和分发说明见仓库 `desktop/sdk/README.md`。
+Build, platform dependency, and distribution notes are in the repository's `desktop/sdk/README.md`.
 
-Tauri 2 前端使用 `import { Dimina } from '@dimina/desktop-sdk/tauri'`，注册配套 Rust 插件和权限后调用 `await Dimina.start()`。运行时路径由 Rust 宿主配置，完整接入步骤见 `desktop/sdk/tauri/README.md`。
+Tauri 2 frontends use `import { Dimina } from '@dimina/desktop-sdk/tauri'`. After the matching Rust plugin and permissions are registered, call `await Dimina.start()`. The Rust host configures the runtime path. The full integration steps are in `desktop/sdk/tauri/README.md`.
 
-源码开发时运行 `pnpm test` 需要 Node.js 22+ 和 Go 1.27.3+，测试会编译跨平台的原生进程夹具；Go 可通过 `GO_BIN` 指定。CI 使用 `DIMINA_TEST_RUNTIME` 指向预编译夹具。业务集成不需要安装这些测试工具。
+Running `pnpm test` during source development requires Node.js 22+ and Go 1.27.3+. The tests compile a cross-platform native process fixture. Go may be selected with `GO_BIN`. CI points `DIMINA_TEST_RUNTIME` at a prebuilt fixture. Integrating this SDK into an application does not require those test tools.

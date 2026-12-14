@@ -1,13 +1,14 @@
-# DiminaMapAMap（Swift Package）
+# DiminaMapAMap (Swift Package)
+[简体中文](README.zh-CN.md)
 
-Dimina 主仓库提供两个 Swift Package product：`Dimina` 核心 SDK 和可选的 `DiminaMapAMap` 高德地图适配器。
+The Dimina main repository provides two Swift Package products: the `Dimina` core SDK and the optional `DiminaMapAMap` AMap adapter.
 
-## 通过同一仓库接入
+## Integrate from the same repository
 
-1. 在 Xcode **Add Package Dependencies** 中添加 `https://github.com/didi/dimina.git`，选择包含地图 product 的版本或分支。
-2. 将 `DiminaMapAMap` product 链接到应用 target，它会依赖同一份 `Dimina` 核心 target。
-3. 从 SwiftPM 下载的 `MAMapKit.xcframework/ios-arm64/MAMapKit.framework/AMap.bundle` 中取得资源，将其加入应用 target 的 **Copy Bundle Resources**。Xcode 下载的 XCFramework 位于 DerivedData 的 `SourcePackages/artifacts` 下；也可从 Release 的本地包中取得同一资源，保存在宿主项目中供 CI 使用。高德从应用主 bundle 查找资源，仅有框架内资源不足够。
-4. 在主 actor 上、打开小程序前注册：
+1. In Xcode **Add Package Dependencies**, add `https://github.com/didi/dimina.git` and select a version or branch that contains the map product.
+2. Link the `DiminaMapAMap` product to the application target. It depends on the same `Dimina` core target.
+3. Take the resources from `MAMapKit.xcframework/ios-arm64/MAMapKit.framework/AMap.bundle` downloaded by SwiftPM, and add them to the application target's **Copy Bundle Resources**. The XCFramework downloaded by Xcode is under `SourcePackages/artifacts` in DerivedData. The same resource can also be taken from the local package in a Release and kept in the host project for CI. AMap looks up resources from the application main bundle. Resources that exist only inside the framework are not enough.
+4. Register on the main actor before opening a mini program:
 
 ```swift
 import Dimina
@@ -19,26 +20,26 @@ DMPMapProviders.register("amap", provider: DiminaMapAMap.DMPAMapProvider(
 ))
 ```
 
-Key 和实际隐私授权由宿主提供；定位需要 `NSLocationWhenInUseUsageDescription`。不要重复链接其他版本的 MAMapKit 或 AMapFoundationKit。
+The host provides the key and the actual privacy consent. Location requires `NSLocationWhenInUseUsageDescription`. Do not link another version of MAMapKit or AMapFoundationKit as well.
 
-只选择 `Dimina` 不会链接高德 SDK；同一个 package 的二进制 target 在 SwiftPM 解析时仍可能被下载。
+Selecting only `Dimina` does not link the AMap SDK. Binary targets in the same package may still be downloaded while SwiftPM resolves dependencies.
 
-**版本边界：** 主仓库地图 product 从 1.7.6 开始提供，1.7.5 及更早的 tag 不包含它。1.7.6 tag 发布前，可选择包含该改动的分支或 commit；仅补充 Release 附件不会改变旧 tag 中的 Package.swift。
+**Version boundary:** the map product in the main repository is available starting with 1.7.6. The 1.7.5 tag and earlier tags do not contain it. Before the 1.7.6 tag is published, select a branch or commit that contains the change. Adding a Release asset alone does not change `Package.swift` inside an older tag.
 
-## 离线接入
+## Offline integration
 
-从 Dimina Release 下载 `DiminaMapAMap-<version>.zip` 并解压，通过 **Add Package Dependencies → Add Local** 添加，链接 `DiminaMapAMap` product。资源位于 `Resources/AMap.bundle`，同样需要复制到宿主主 bundle。
+Download `DiminaMapAMap-<version>.zip` from a Dimina Release and unzip it. Add it with **Add Package Dependencies → Add Local**, and link the `DiminaMapAMap` product. Resources are in `Resources/AMap.bundle` and must also be copied into the host main bundle.
 
-本地包包含同版本的 `Dimina` 核心源码和高德二进制，同时提供 `Dimina`、`DiminaMapAMap` 两个 product。它替代远程 Dimina package；已有远程依赖时，先移除，再将应用需要的两个 product 链接到本地包，不能同时添加两份。核心 SDK 的第三方依赖仍需联网解析或使用已有缓存。
+The local package contains the `Dimina` core source of the same version and the AMap binaries, and it provides both the `Dimina` and `DiminaMapAMap` products. It replaces the remote Dimina package. If a remote dependency is already present, remove it first, then link the two products the application needs from the local package. Do not add both copies at once. Third-party dependencies of the core SDK still need to be resolved over the network, or satisfied from an existing cache.
 
-当前固定的高德官方库支持 arm64 iOS 真机和 x86_64 iOS 模拟器，不包含 arm64 模拟器架构。Apple Silicon 请使用真机或 x86_64/Rosetta 模拟器。
+The AMap official libraries currently pinned support arm64 iOS devices and the x86_64 iOS simulator. They do not include an arm64 simulator slice. On Apple silicon, use a device or an x86_64/Rosetta simulator.
 
-## 发布维护
+## Release maintenance
 
 ```sh
 python3 scripts/package-ios-amap.py --version <core-sdk-version> --output /tmp/dimina-map-release
 ```
 
-脚本校验厂商 SHA-256，生成本地 Swift Package ZIP 和两个 XCFramework ZIP。Release 流程构建本地包和主仓库地图 product，再附加产物；不会覆盖已存在的二进制附件。
+The script checks the vendor SHA-256 and produces a local Swift Package ZIP and two XCFramework ZIPs. The release flow builds the local package and the main-repository map product, then attaches the artifacts. It does not overwrite a binary asset that already exists.
 
-根目录 `Package.swift` 固定远程二进制 URL 和 checksum；当前复用 `v1.7.5` Release 的高德附件。核心版本更新不必重新发布相同的高德二进制。升级高德版本时，应先在新的不可变 URL 发布并验证 XCFramework，再更新 manifest 的 URL 和 `swift package compute-checksum` 结果，最后发布引用该 manifest 的核心版本 tag。
+`Package.swift` at the repository root pins the remote binary URL and checksum. It currently reuses the AMap assets from the `v1.7.5` Release. A core version bump does not require republishing the same AMap binaries. When upgrading the AMap version, first publish and verify the XCFramework at a new immutable URL, then update the manifest URL and the `swift package compute-checksum` result, and finally publish the core version tag that references that manifest.

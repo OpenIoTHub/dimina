@@ -1,98 +1,99 @@
-# 星河小程序前端框架
+# Dimina frontend framework
+[简体中文](README.zh-CN.md)
 
-## 项目结构
+## Project structure
 
-本项目由多个包组成：
+This project is made up of several packages:
 
-- **common**：各分包通用公共工具函数。
-- **compiler**：小程序源码编译工具。
-- **components**：内置小程序标准组件。
-- **container-sdk**：Web 端小程序容器运行时 SDK（`createContainer`，不含 UI），宿主可嵌入接入，用法见其 [README](./packages/container-sdk/README.md)。
-- **container-ui**：Web 与桌面宿主共用的应用列表、搜索、状态提示和 Logo 处理，通过宿主回调加载、打开及导入应用。
-- **generator**：开发者自有模型接入、浏览器本地编译和隔离运行，入口集成在 Web 演示的「AI 创建」工作区，见 [Web AI 小程序生成](../docs/AI-MiniProgram-Web.md)。
-- **container**：容器 demo，消费 container-sdk，`index.html` 为演示入口（应用列表 + 手机壳）。
-- **jdimina**：webview sdk，为 webview 组件提供调用协议。
-- **render**：渲染层，负责 UI 展示与消息处理。
-- **server**：Web 端网络请求代理服务器，用于处理跨域请求。
-- **service**：逻辑层（JavaScript 运行时、worker 线程、消息通道）。
+- **common**: Shared utility functions used across the packages.
+- **compiler**: Compiler for mini program source.
+- **components**: Built-in standard mini program components.
+- **container-sdk**: Web mini program container runtime SDK (`createContainer`, without UI). A host can embed it. Usage is in its [README](./packages/container-sdk/README.md).
+- **container-ui**: App list, search, status prompts, and logo handling shared by Web and desktop hosts. Loading, opening, and importing apps go through host callbacks.
+- **generator**: Connect a developer's own model, compile locally in the browser, and run in isolation. The entry is integrated into the Web demo's "AI 创建" (AI Create) workspace. See [Web AI mini program generation](../docs/AI-MiniProgram-Web.md).
+- **container**: Container demo that consumes container-sdk. `index.html` is the demo entry (app list plus phone shell).
+- **jdimina**: WebView SDK that provides the calling protocol for the webview component.
+- **render**: Render layer, responsible for UI display and message handling.
+- **server**: Web network-request proxy server, used to handle cross-origin requests.
+- **service**: Logic layer (JavaScript runtime, worker thread, and message channel).
 
-## 环境要求
+## Requirements
 
-要求使用 Node.js 22.22.3+ 和 pnpm 12.2.0+。仓库已配置 Volta Node.js 22.22.3，并通过 `packageManager` 固定 pnpm 12.2.0；如果使用 Volta，可直接在 `fe/` 目录执行 pnpm 命令。
+Node.js 22.22.3+ and pnpm 12.2.0+ are required. The repository configures Volta Node.js 22.22.3 and pins pnpm 12.2.0 through `packageManager`. If you use Volta, you can run pnpm commands directly in the `fe/` directory.
 
-工作区各子包通过 `volta.extends` 继承 `fe/package.json` 中的 Node.js 版本，避免进入子包执行脚本时回退到全局默认版本。新增工作区包时也应配置该继承关系；升级 Node.js 只需修改 `fe/package.json` 中的 Volta 配置，并同步 `.nvmrc` 和 `engines.node`。
+Workspace packages inherit the Node.js version in `fe/package.json` through `volta.extends`, so entering a package to run a script does not fall back to the global default. New workspace packages should configure the same inheritance. Upgrading Node.js only requires changing the Volta configuration in `fe/package.json` and keeping `.nvmrc` and `engines.node` in sync.
 
-## 开始使用
- 
-### 安装说明
+## Getting started
+
+### Installation
 
 ```sh
-# 进入前端工作区
+# Enter the frontend workspace
 cd fe
 
-# 安装依赖
+# Install dependencies
 pnpm install
 ```
 
-### 开发说明
+### Development
 
 ```sh
-# 编译 ../examples/miniprogram/ 目录下的所有小程序
+# Compile every mini program under ../examples/miniprogram/
 pnpm compile
 
-# 忽略本地编译缓存，强制重新编译 ../examples/miniprogram/ 目录下的所有小程序
+# Ignore the local compile cache and force a rebuild of every mini program under ../examples/miniprogram/
 pnpm compile --force
 
-# 构建（开发环境，不压缩）
+# Build (development, uncompressed)
 pnpm build:dev
 
-# 构建（生产环境，压缩）
+# Build (production, minified)
 pnpm build
 
-# 预览生产构建
+# Preview the production build
 pnpm preview
 
-# Web 开发
+# Web development
 pnpm dev
 
-# 原生容器调试
+# Debug against a native container
 pnpm dev:native
 
-# 运行测试
+# Run tests
 pnpm test
 
-# 生成小程序包
-# 注意：需要 shared/jsapp 目录存在
+# Generate mini program packages
+# Note: the shared/jsapp directory must exist
 pnpm generate:app
 
-# 生成 SDK 包
-# 注意：需要先执行构建命令
+# Generate the SDK package
+# Note: run the build command first
 pnpm generate:sdk
 ```
 
-`pnpm dev` 先构建依赖，再统一启动代理和 Vite；按 Ctrl+C 会同时停止两个服务。
-开发端口 5173 被占用时会直接报错并停止本次启动的代理，不会自动切换端口。
-`pnpm test:scripts` 包含真实开发进程的退出、重启和端口冲突回归；Windows 或本机开发端口正在使用时跳过这组进程测试。
+`pnpm dev` builds dependencies first, then starts the proxy and Vite together. Ctrl+C stops both services at once.
+If development port 5173 is already in use, this startup reports an error and stops the proxy it started. It does not switch ports automatically.
+`pnpm test:scripts` includes regressions for exit, restart, and port conflicts of a real development process. That group of process tests is skipped on Windows, or when the local development port is already in use.
 
-### 资源生成工具
+### Resource generation tools
 
 #### pnpm compile
 
-编译 `../examples/miniprogram/` 目录下的所有小程序，并将产物输出到 `packages/container/public`。
+Compiles every mini program under `../examples/miniprogram/` and writes the output to `packages/container/public`.
 
-默认情况下，命令会读取 `packages/container/public/compile-cache.json`：
+By default the command reads `packages/container/public/compile-cache.json`:
 
-- 完全未变化的小程序会整个跳过。
-- 只有普通源文件变化时，会根据持久化依赖图计算受影响页面，并只运行需要的 view、logic 或 style 阶段。
-- 编译器、JSON 配置或文件结构发生变化时，会自动回退为整个小程序全量编译。
+- A mini program with no changes at all is skipped entirely.
+- When only ordinary source files change, affected pages are computed from the persisted dependency graph, and only the required view, logic, or style stage runs.
+- When the compiler, JSON configuration, or file structure changes, it automatically falls back to a full compile of the whole mini program.
 
-如需忽略本地缓存并重新编译全部示例小程序，可以执行：
+To ignore the local cache and recompile every sample mini program:
 
 ```sh
 pnpm compile --force
 ```
 
-也支持简写参数：
+A short flag is also supported:
 
 ```sh
 pnpm compile -f
@@ -100,36 +101,36 @@ pnpm compile -f
 
 #### pnpm generate:app
 
-将编译好的小程序打包并复制到仓库根目录的 `shared/jsapp` 中。
+Packages the compiled mini programs and copies them to `shared/jsapp` at the repository root.
 
-注意事项：
-- 运行前必须确保 `shared/jsapp` 目录已存在，否则命令将终止
-- 会自动递增小程序的版本号
-- 生成的资源包括 `config.json` 配置文件和 `[appId].zip` 代码包
+Notes:
+- `shared/jsapp` must already exist before the command runs, or the command stops
+- Mini program version numbers are incremented automatically
+- Generated resources include a `config.json` configuration file and an `[appId].zip` code package
 
 #### pnpm generate:sdk
 
-将构建好的 SDK 打包并复制到仓库根目录的 `shared/jssdk` 中。
+Packages the built SDK and copies it to `shared/jssdk` at the repository root.
 
-注意事项：
-- 运行前必须先执行构建命令 `pnpm build` 或 `pnpm build:dev`
-- 会自动递增 SDK 的版本号
-- 生成的资源包括 `config.json` 配置文件和 `main.zip` SDK 包
+Notes:
+- A build command, `pnpm build` or `pnpm build:dev`, must be run first
+- The SDK version number is incremented automatically
+- Generated resources include a `config.json` configuration file and a `main.zip` SDK package
 
-### vConsole 调试
+### vConsole debugging
 
-JSSDK 直接依赖 vConsole，并随 pageFrame 静态同步打包；只有检测到 vConsole 启用标记时才会初始化。`pageFrame` 会在 render 初始化前检查 URL 参数，Web 容器会通过 pageFrame URL 参数默认启用；三端 SDK 的调试位开启后也会追加同一个 URL 参数。
+The JSSDK depends on vConsole directly and bundles it with pageFrame statically and synchronously. It initializes only when a vConsole enable flag is detected. `pageFrame` checks URL parameters before render initialization. The Web container enables vConsole by default through a pageFrame URL parameter. After a debug flag is turned on, the three native SDKs append the same URL parameter.
 
-各端触发条件：
-- Web 容器：加载 pageFrame 时总是追加 `?vconsole=1`
-- Android：`Dimina.DiminaConfig.Builder().setDebugMode(true)`
-- iOS：Debug 构建，或 `DMPAppConfig.isDebugMode = true`
-- Harmony：debug HAP，或 `DMPAppConfig.isDebugMode = true`
+What turns it on:
+- Web container: always appends `?vconsole=1` when loading pageFrame
+- Android: `Dimina.DiminaConfig.Builder().setDebugMode(true)`
+- iOS: a Debug build, or `DMPAppConfig.isDebugMode = true`
+- Harmony: a debug HAP, or `DMPAppConfig.isDebugMode = true`
 
-注意事项：
-- vConsole 随 pageFrame 静态同步打包，只有启用标记存在时才会初始化
-- Web 容器默认追加启用标记；三端 native 由各自 debug 位控制是否追加启用标记
+Notes:
+- vConsole is bundled with pageFrame statically and synchronously, and initializes only when the enable flag is present
+- The Web container appends the enable flag by default. On the three native platforms, each debug flag controls whether the enable flag is appended
 
-### dmcc 编译工具
+### The dmcc compiler
 
-请参考[编译工具使用说明](./packages/compiler/README.md)。
+See the [compiler guide](./packages/compiler/README.md).

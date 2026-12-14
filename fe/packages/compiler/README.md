@@ -1,35 +1,36 @@
-# 星河小程序编译工具
+# Dimina mini program compiler
+[简体中文](README.zh-CN.md)
 
 [![npm version](https://img.shields.io/npm/v/@dimina/compiler.svg?style=flat)](https://www.npmjs.com/package/@dimina/compiler)
 
-## 编译工具
+## Compiler
 
-星河小程序编译工具（DMCC）用于将小程序源码编译为星河小程序运行时所需的文件格式。
+The Dimina mini program compiler (DMCC) compiles mini program source into the file format required by the Dimina mini program runtime.
 
-### 安装
+### Install
 
-运行环境要求 Node.js 22.22.3 或更高版本。编译器仅发布 ESM 产物。
+The runtime requirement is Node.js 22.22.3 or newer. The compiler publishes ESM output only.
 
 ```sh
 npm install @dimina/compiler -g
 ```
 
-或者在项目中本地安装：
+Or install it locally in a project:
 
 ```sh
 npm install @dimina/compiler --save-dev
 ```
 
-### 使用 npx 执行
+### Run with npx
 
-如果您不想全局安装，也可以使用 npx 直接执行：
+If you do not want a global install, npx can run it directly:
 
 ```sh
-# 使用 npx 执行编译命令
-npx @dimina/compiler build [选项]
+# Run the compiler with npx
+npx @dimina/compiler build [options]
 ```
 
-对于项目中已安装的情况，可以在 package.json 的 scripts 中添加：
+When it is already installed in the project, add scripts in package.json:
 
 ```json
 {
@@ -40,169 +41,161 @@ npx @dimina/compiler build [选项]
 }
 ```
 
-然后通过 npm 执行：
+Then run them with npm:
 
 ```sh
-# 编译项目
+# Compile the project
 npm run build
 
-# 开发模式（监听文件变化）
+# Development mode (watch for file changes)
 npm run dev
 ```
 
-### 使用方法
+### Usage
 
-#### 基本命令
+#### Basic commands
 
 ```sh
-# 查看版本
+# Show the version
 dmcc --version
 
-# 编译小程序
-dmcc build [选项]
+# Compile a mini program
+dmcc build [options]
 ```
 
-#### build 命令选项
+#### build command options
 
 ```sh
-Usage: dmcc build [选项]
+Usage: dmcc build [options]
 
-选项:
-  -c, --work-path <path>     编译文件所在目录（默认为当前目录）
-  -s, --target-path <path>   编译产物存放路径（默认为当前目录）
-  -w, --watch                启用改动监听（实时编译）
-  --sourcemap                生成 logic.js.map，用于原生逻辑层断点调试
-  --compatibility-report    生成静态兼容报告，仅支持完整构建
-  --no-app-id-dir            产物根目录不包含appId，默认为 false
-  -h, --help                 显示帮助信息
+Options:
+  -c, --work-path <path>     Directory of the files to compile (default: current directory)
+  -s, --target-path <path>   Directory for the build output (default: current directory)
+  -w, --watch                Watch for changes and recompile
+  --sourcemap                Generate logic.js.map for breakpoint debugging in the native logic layer
+  --compatibility-report    Write a static compatibility report; full builds only
+  --no-app-id-dir            Do not include appId in the output root (default: false)
+  -h, --help                 Show help
 ```
 
-#### 示例
+#### Examples
 
 ```sh
-# 编译当前目录下的小程序项目
+# Compile the mini program in the current directory
 dmcc build
 
-# 编译指定目录的小程序项目，并将产物输出到指定目录
+# Compile a given directory and write the output to another directory
 dmcc build -c ./src -s ./dist
 
-# 监听文件变化，实时编译
+# Watch for file changes and recompile
 dmcc build -w
 
-# 完整示例：编译指定目录，输出到指定目录，并启用监听
+# Full example: compile a given directory, write to a given directory, and watch
 dmcc build -c ./src -s ./dist -w
 
-# 产物根目录不包含appId
+# Omit appId from the output root
 dmcc build --no-app-id-dir
 
-# 生成 Harmony QuickJS 断点调试所需的 source map
+# Generate the source map Harmony QuickJS needs for breakpoint debugging
 dmcc build -c ./miniapp -s ./dist --sourcemap
 ```
 
-Harmony 端的虚拟脚本路径、VS Code attach 与 HDC 端口转发配置见
-[JavaScript 断点调试](../../../docs/JavaScript-Debugging.md)。
+Virtual script paths on Harmony, VS Code attach, and HDC port-forwarding configuration are in [JavaScript breakpoint debugging](../../../docs/JavaScript-Debugging.md).
 
-### 兼容报告
+### Compatibility report
 
 ```sh
 dmcc build -c ./miniapp -s ./dist --compatibility-report
 ```
 
-构建成功后，在产物根目录（默认 `./dist/<appId>/`）生成 `dimina-compatibility-report.json`。
-报告列出直接引用的 `wx` API、模板中识别到的基础组件、源码位置和本次构建的 `[compat]` 告警。
-`apis[].platforms` 对应[能力参考](../../../docs/API-Reference.md)的 Android、iOS、Harmony 和 Web 列，取值为 `supported`（有实现）、`unavailable`（未提供）或 `unverified`（未确认）。
-`platforms: null` 表示清单中没有该 API，应核对宿主是否有注册。
-`components[].listed` 表示组件是否列入支持清单，每个仍需在目标平台验证。
+After a successful build, `dimina-compatibility-report.json` is written at the output root (by default `./dist/<appId>/`). The report lists directly referenced `wx` APIs, basic components recognized in templates, source locations, and the `[compat]` warnings from this build. `apis[].platforms` matches the Android, iOS, Harmony, and Web columns of the [capability reference](../../../docs/API-Reference.md). The values are `supported` (an implementation exists), `unavailable` (not provided), or `unverified` (not confirmed). `platforms: null` means the API is not in the manifest, and you should check whether the host registered it. `components[].listed` says whether the component is on the support list. Each one still needs to be verified on the target platform.
 
-静态扫描覆盖 `wx.foo` 和 `wx['foo']` 等直接引用。动态属性名、API 参数、运行时行为和桌面能力需另行核对。
-同次构建可加 `--sourcemap`，监听模式 `--watch` 只输出沿用的控制台告警。
+The static scan covers direct references such as `wx.foo` and `wx['foo']`. Dynamic property names, API arguments, runtime behavior, and desktop capabilities need to be checked separately. The same build may also pass `--sourcemap`. Watch mode, `--watch`, only prints the console warnings it continues to use.
 
-### 编译流程说明
+### Compilation flow
 
-编译工具会将小程序源码转换为星河小程序运行时可识别的格式：
+The compiler converts mini program source into a format the Dimina mini program runtime can recognize:
 
 ```txt
-app.js, index.js      ->  logic.js     (逻辑文件)
-app.ts, index.ts      ->  logic.js     (TypeScript 逻辑文件)
-index.wxml            ->  页面视图模块（写入对应的页面 .js）
-app.wxss, index.wxss  ->  app.css / 对应的页面 .css
-app.less, index.less  ->  app.css / 对应的页面 .css
-app.scss, index.scss  ->  app.css / 对应的页面 .css
-app.sass, index.sass  ->  app.css / 对应的页面 .css
-app.json, index.json  ->  main/app-config.json（运行时配置）
-game.js, game.json    ->  main/logic.js + main/app-config.json（小游戏入口，不生成页面视图/样式）
-miniprogram_npm/      ->  组件与依赖编译（npm 组件支持）
+app.js, index.js      ->  logic.js     (logic files)
+app.ts, index.ts      ->  logic.js     (TypeScript logic files)
+index.wxml            ->  page view module (written into that page's .js)
+app.wxss, index.wxss  ->  app.css / the matching page .css
+app.less, index.less  ->  app.css / the matching page .css
+app.scss, index.scss  ->  app.css / the matching page .css
+app.sass, index.sass  ->  app.css / the matching page .css
+app.json, index.json  ->  main/app-config.json (runtime config)
+game.js, game.json    ->  main/logic.js + main/app-config.json (mini game entry; no page view or styles)
+miniprogram_npm/      ->  compile components and dependencies (npm components)
 ```
 
-### CPU 与内存调优
+### CPU and memory tuning
 
-DMCC 默认最多并发两个编译阶段，在编译速度、CPU 峰值和 Worker 内存之间取平衡；
-普通 WXSS/DDSS 项目不会加载 Less 或 Sass 运行时。可按 CI 或开发机资源显式调整：
+DMCC runs at most two compilation stages concurrently by default, balancing compile speed, CPU peaks, and Worker memory. An ordinary WXSS/DDSS project does not load the Less or Sass runtime. The budget can be set explicitly for CI or for a development machine:
 
 ```sh
-# 内存紧张或希望降低 CPU 峰值
+# Tight memory, or you want a lower CPU peak
 DIMINA_COMPILER_MAX_WORKERS=1 dmcc build
 
-# 吞吐优先的高配构建机
+# A larger build machine, preferring throughput
 DIMINA_COMPILER_MAX_WORKERS=3 dmcc build
 
-# 单个 Worker 的 V8 old generation 上限（MiB，默认最多 2048）
+# V8 old-generation limit for one Worker (MiB, default cap 2048)
 DIMINA_COMPILER_WORKER_MEMORY_MB=1024 dmcc build
 ```
 
-容器环境会读取 cgroup v1/v2 的 CPU、内存限额。以上变量只改变资源预算，
-不会改变 logic/view/style 的产物或增量编译语义。
+Container environments read CPU and memory limits from cgroup v1/v2. The variables above only change the resource budget. They do not change logic/view/style output or incremental compilation semantics.
 
-### 微信小游戏入口
+### WeChat mini game entry
 
-当 `project.config.json` 的 `compileType` 为 `game`，或工程只有 `game.json` + `game.js`/`game.ts` 而没有 `app.json` 时，DMCC 会按小游戏编译。产物的 `main/app-config.json` 包含 `app.runtimeType: "game"`、`app.entryPagePath: "game"`，`main/logic.js` 包含 `game.js` 及其本地依赖；不会生成 WXML 页面和页面 CSS。运行能力与边界见[微信小游戏运行文档](../../../docs/Mini-Game.md)。
+When `compileType` in `project.config.json` is `game`, or the project has only `game.json` plus `game.js`/`game.ts` and no `app.json`, DMCC compiles it as a mini game. The output `main/app-config.json` contains `app.runtimeType: "game"` and `app.entryPagePath: "game"`. `main/logic.js` contains `game.js` and its local dependencies. WXML pages and page CSS are not generated. Runtime capabilities and boundaries are in [Running WeChat mini games](../../../docs/Mini-Game.md).
 
-### TypeScript、Less 和 Sass 支持
+### TypeScript, Less, and Sass
 
-- `.ts` 文件由 esbuild 转换为 CommonJS；DMCC 不执行类型检查，也不读取 `tsconfig.json`
-- ES module import 支持相对路径、npm 包路径和以 `/` 开头的小程序绝对路径
-- `.less` 文件由 Less 编译，`.scss` 和 `.sass` 文件由 Dart Sass 编译
-- 样式预处理或 PostCSS 转换失败时构建会报错，不会静默使用原始样式
+- `.ts` files are converted to CommonJS by esbuild. DMCC does not type-check, and it does not read `tsconfig.json`
+- ES module import supports relative paths, npm package paths, and mini program absolute paths that start with `/`
+- `.less` files are compiled by Less. `.scss` and `.sass` files are compiled by Dart Sass
+- If style preprocessing or a PostCSS transform fails, the build reports an error. It does not silently keep the original style
 
-#### 支持的文件类型
+#### Supported file types
 
-逻辑文件查找顺序：`.js` → `.ts`
+Logic files are looked up in this order: `.js` → `.ts`
 
-样式文件查找顺序：`.wxss` → `.ddss` → `.less` → `.scss` → `.sass`
+Style files are looked up in this order: `.wxss` → `.ddss` → `.less` → `.scss` → `.sass`
 
-详细使用说明请参考：[TypeScript、Less 和 SCSS 支持文档](./docs/typescript-less-scss-support.md)
+See [TypeScript, Less, and SCSS support](./docs/typescript-less-scss-support.md).
 
-### 自定义文件类型（custom file types）
+### Custom file types
 
-编译器内置识别 `wx*`（`.wxml/.wxss/.wxs`）与 `dd*`（`.ddml/.ddss`）系扩展名。通过编程入口 `build()` 的 `options.fileTypes`，可在内置之上**追加**自定义品牌扩展名（如 `.qdml/.qdss/.qds`），使其与对应内置类型等价编译：
+The compiler recognizes the built-in `wx*` extensions (`.wxml/.wxss/.wxs`) and the `dd*` extensions (`.ddml/.ddss`). Through `options.fileTypes` on the programmatic `build()` entry, custom brand extensions (such as `.qdml/.qdss/.qds`) can be **appended** on top of the built-in ones and compiled as equivalent to the matching built-in type:
 
 ```js
 import build from '@dimina/compiler'
 
 await build(targetPath, workPath, true, {
   fileTypes: {
-    template: ['qdml'],   // 追加模板扩展名，与 .wxml/.ddml 等价
-    style: ['qdss'],      // 追加样式扩展名，与 .wxss/.ddss 等价
-    viewScript: ['qds'],  // 追加 WXS 类视图脚本：同时覆盖 .qds 文件与内联 <qds> 标签
+    template: ['qdml'],   // extra template extensions, equivalent to .wxml/.ddml
+    style: ['qdss'],      // extra style extensions, equivalent to .wxss/.ddss
+    viewScript: ['qds'],  // extra WXS-like view scripts: covers .qds files and inline <qds> tags
   },
 })
 ```
 
-- 自动归一化：补前导点、转小写、去重；内置项在前、自定义项在后即查找优先级。
-- 内置 `wx`/`dd` 系永远保留，仅追加不替换。
-- `viewScript` 同时作用于**文件扩展名**（`.qds`）与**内联标签**（`<qds module>`）。
-- CLI 暂未开放对应 flag，自定义文件类型能力通过编程入口注入。
+- Normalization is automatic: a leading dot is added, the value is lowercased, and duplicates are removed. Built-in entries come first and custom entries come after, which is the lookup priority.
+- The built-in `wx` / `dd` families are always kept. Entries are only appended, never replaced.
+- `viewScript` applies both to the **file extension** (`.qds`) and to the **inline tag** (`<qds module>`).
+- The CLI does not expose a matching flag yet. Custom file types are injected through the programmatic entry.
 
-### npm 组件支持
+### npm component support
 
-编译器会解析已经由开发者工具或 `miniprogram-ci` 生成的 `miniprogram_npm` 目录：
+The compiler resolves a `miniprogram_npm` directory that the developer tools or `miniprogram-ci` have already generated:
 
-- 从当前目录逐级向工程根目录查找 npm 组件
-- 编译组件及其 `usingComponents` 依赖
-- 保留相对路径和小程序绝对路径组件引用
-- 通过仓库批量编译入口运行时复用持久化编译缓存
+- npm components are searched from the current directory upward to the project root
+- The component and its `usingComponents` dependencies are compiled
+- Relative paths and mini program absolute-path component references are preserved
+- The repository's batch compile entry reuses the persisted compile cache when it runs
 
-#### npm 组件使用示例
+#### npm component example
 
 ```json
 // pages/index/index.json
@@ -214,24 +207,24 @@ await build(targetPath, workPath, true, {
 }
 ```
 
-详细使用说明请参考：[npm 支持文档](./docs/npm-support.md)
+See [npm support](./docs/npm-support.md).
 
-### 编译产物目录结构
+### Compiled output layout
 
-编译后，默认会在目标目录生成以小程序 ID 命名的目录。主包资源位于固定的 `main/` 子目录：
+By default, compilation creates a directory named with the mini program ID under the target directory. Main-package resources live in a fixed `main/` subdirectory:
 
 ```txt
 dist/
 └── {appId}/
     └── main/
-        ├── app-config.json     # 全局配置
-        ├── app.css             # 全局样式
-        ├── logic.js            # 主包逻辑代码
-        ├── pages_index.js      # 页面视图代码，文件名由页面路径转换
-        └── pages_index.css     # 页面样式
+        ├── app-config.json     # global config
+        ├── app.css             # global styles
+        ├── logic.js            # main-package logic
+        ├── pages_index.js      # page view code; the file name comes from the page path
+        └── pages_index.css     # page styles
 ```
 
-分包会生成与 `main/` 平级的 `sub_<root>/` 目录。使用 `--no-app-id-dir` 时只去掉 `{appId}/` 这一层，`main/` 和分包目录保持不变：
+A subpackage produces a `sub_<root>/` directory beside `main/`. `--no-app-id-dir` removes only the `{appId}/` level. `main/` and the subpackage directories stay as they are:
 
 ```txt
 dist/
@@ -243,10 +236,10 @@ dist/
     └── pages_index.css
 ```
 
-### 常见问题
+### Common problems
 
-如果编译失败，按以下顺序排查：
+If compilation fails, check in this order:
 
-1. 检查小程序目录结构和 `app.json` 配置
-2. 检查 `miniprogram_npm` 是否已经构建，项目依赖是否安装完整
-3. 使用 `-w` 监听文件变化并查看最新错误
+1. Check the mini program directory layout and the `app.json` configuration
+2. Check that `miniprogram_npm` has already been built and that project dependencies are fully installed
+3. Use `-w` to watch file changes and read the latest error

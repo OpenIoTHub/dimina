@@ -1,4 +1,5 @@
 # Binary file bridge
+[简体中文](README.zh-CN.md)
 
 Native engines advertise `DiminaServiceBridge.fileBinarySupported`. The Service
 file adapter then passes ArrayBuffers directly, including the selected byte range

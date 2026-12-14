@@ -1,37 +1,38 @@
 # Dimina iOS SDK
+[简体中文](README.zh-CN.md)
 
-## 系统要求
+## System requirements
 
 - iOS 14.0+
-- Xcode 16.0+（Swift 6 工具链）
+- Xcode 16.0+ (Swift 6 toolchain)
 
-SDK 的 `Package.swift` 使用 Swift tools 6.0，但源码当前以 Swift 5 language mode 编译。宿主不需要开启 Swift 6 严格并发模式。
+The SDK's `Package.swift` uses Swift tools 6.0, but the source currently compiles in Swift 5 language mode. The host does not need to enable Swift 6 strict concurrency.
 
-## 快速接入
+## Quick integration
 
-### 步骤 1: 添加 SDK 到项目
+### Step 1: Add the SDK to the project
 
-通过 Swift Package Manager 将 Dimina SDK 添加到 iOS 项目：
+Add the Dimina SDK to the iOS project with Swift Package Manager:
 
 #### Swift Package Manager
 
-在宿主应用的 Xcode 工程中选择：
+In the host application's Xcode project, choose:
 
 `File > Add Package Dependencies...`
 
-然后填写仓库地址：
+Then enter the repository URL:
 
 ```txt
 https://github.com/didi/dimina.git
 ```
 
-版本可固定为当前已发布版本；如果选择 `Up to Next Major Version`，发布前仍应检查实际解析到的版本。
+The version can be pinned to a version that is already published. If you choose `Up to Next Major Version`, still check the version that was actually resolved before you ship.
 
-#### 依赖安装失败排查
+#### Troubleshooting a failed dependency install
 
-如果 Xcode 提示 `no versions of 'dimina' match the requirement`，先核对版本标签和工具链。这个错误发生在依赖解析阶段，尚未编译 SDK 源码。
+If Xcode reports `no versions of 'dimina' match the requirement`, check the version tag and the toolchain first. This error happens during dependency resolution, before the SDK source is compiled.
 
-以 `1.7.7` 为例，Xcode 的 **Exact Version** 填写 `1.7.7`，对应的 Git 标签是 `v1.7.7`。在终端检查远端是否提供该标签：
+Take `1.7.7` as an example. Xcode's **Exact Version** is `1.7.7`, and the corresponding Git tag is `v1.7.7`. Check from a terminal whether the remote provides that tag:
 
 ```bash
 git ls-remote --tags https://github.com/didi/dimina.git 'refs/tags/v1.7.7' 'refs/tags/v1.7.7^{}'
@@ -39,37 +40,37 @@ xcodebuild -version
 xcrun swift --version
 ```
 
-- 如果查询失败，先检查 GitHub 网络连接或 Git 代理配置；如果查询成功但没有输出，所选版本尚未提供对应标签。
-- 确认实际使用的是 Xcode 16.0+。终端的工具链可能与打开工程的 Xcode 不同；同时检查 **Xcode > About Xcode**。将宿主的 Swift language mode 改为 Swift 5，不能替代 SDK 要求的 Swift 6 工具链。
-- 标签存在且 Xcode 版本满足要求时，取消添加窗口，执行 **File > Packages > Reset Package Caches**，重新添加依赖并执行 **Resolve Package Versions**，让 Xcode 重新读取远端标签。
+- If the query fails, check the GitHub network connection or the Git proxy configuration first. If the query succeeds but prints nothing, the selected version does not have a corresponding tag yet.
+- Confirm that Xcode 16.0+ is actually in use. The terminal toolchain may differ from the Xcode that has the project open. Also check **Xcode > About Xcode**. Changing the host's Swift language mode to Swift 5 does not replace the Swift 6 toolchain the SDK requires.
+- When the tag exists and the Xcode version meets the requirement, cancel the add window, run **File > Packages > Reset Package Caches**, add the dependency again, and run **Resolve Package Versions** so Xcode reads the remote tags again.
 
-若仍失败，在宿主工程目录执行依赖解析并保留完整日志，将下面的 `Host` 替换为实际工程名和 scheme；使用 workspace 的工程将 `-project Host.xcodeproj` 替换为 `-workspace Host.xcworkspace`：
+If it still fails, resolve dependencies from the host project directory and keep the full log. Replace `Host` below with the real project name and scheme. For a project that uses a workspace, replace `-project Host.xcodeproj` with `-workspace Host.xcworkspace`:
 
 ```bash
 xcodebuild -resolvePackageDependencies -project Host.xcodeproj -scheme Host
 ```
 
-根据日志区分标签不可用、工具链不兼容、源码依赖冲突和二进制下载失败。只选择核心 `Dimina` product 时，SwiftPM 仍可能下载同包内的高德 XCFramework；这类下载错误需要检查 Release 附件的访问情况。
+Use the log to tell apart an unavailable tag, an incompatible toolchain, a source-dependency conflict, and a failed binary download. Even when only the core `Dimina` product is selected, SwiftPM may still download the AMap XCFramework from the same package. That kind of download error means checking access to the Release assets.
 
-### 步骤 2: 准备小程序资源
+### Step 2: Prepare mini program resources
 
-将编译好的小程序压缩包放入 `iOS/dimina/Resources/JsApp.bundle` 文件夹，文件夹以小程序 ID 命名。示例工程可通过 `copy-shared-resources.sh` 从根目录 `shared/jsapp` 同步资源。每个小程序文件夹需包含以下内容：
+Place the compiled mini program archive in the `iOS/dimina/Resources/JsApp.bundle` folder. Name each folder with the mini program ID. The sample project can sync resources from the root `shared/jsapp` with `copy-shared-resources.sh`. Each mini program folder must contain:
 
-1. `config.json` - 小程序配置文件，包含以下字段：
+1. `config.json` - the mini program configuration file, with these fields:
 
 ```json5
 {
-  "appId": "wx92269e3b2f304afc", // 小程序唯一标识
-  "name": "小程序名称",
-  "path": "example/index", // 小程序入口路径
-  "versionCode": 1, // 启动小程序时会根据版本号确认是否需要更新
+  "appId": "wx92269e3b2f304afc", // unique mini program id
+  "name": "Mini program name",
+  "path": "example/index", // mini program entry path
+  "versionCode": 1, // on launch, the version decides whether an update is required
   "versionName": "1.0.0"
 }
 ```
 
-2. `[appId].zip` - 小程序代码包，文件名需与 appId 一致
+2. `[appId].zip` - the mini program code package. The file name must match the appId.
 
-目录结构示例：
+Example layout:
 
 ```txt
 JsApp.bundle/
@@ -81,9 +82,9 @@ JsApp.bundle/
       └── wxbaf4b47de04f1d8a.zip
 ```
 
-内置包会在启动时按 `versionCode` 复制或解压到应用沙盒目录后运行。动态下发、远程下载和 `wx.getUpdateManager` 的职责边界请参考[小程序包更新说明](../docs/MiniProgram-Update.md)。
+A built-in package is copied or extracted by `versionCode` into the application sandbox directory at startup, then run from there. The responsibility boundary for dynamic delivery, remote download, and `wx.getUpdateManager` is described in [Mini program package updates](../docs/MiniProgram-Update.md).
 
-### 步骤 3: 启动小程序
+### Step 3: Launch a mini program
 
 ```swift
 import Dimina
@@ -91,7 +92,7 @@ import SwiftUI
 
 struct ContentView: View {
     var body: some View {
-        Button("启动小程序") {
+        Button("Open mini program") {
             launchMiniProgram()
         }
     }
@@ -102,27 +103,27 @@ struct ContentView: View {
         {
             let navController = UINavigationController()
 
-            // 创建一个新的 ContentView 作为根视图，可以自行替换
+            // Create a new ContentView as the root view; replace it as needed
             let contentView = ContentView()
             let hostingController = UIHostingController(rootView: contentView)
             
-            hostingController.navigationItem.title = "星河小程序"
+            hostingController.navigationItem.title = "Dimina"
 
-            // 设置为根视图
+            // Set it as the root view
             navController.viewControllers = [hostingController]
             window.rootViewController = navController
 
-            // 创建小程序配置和实例
+            // Create the mini program config and instance
             let manager: DMPAppManager = DMPAppManager.sharedInstance()
-            var appConfig: DMPAppConfig = DMPAppConfig(appName: "小程序名称", appId: "wx92269e3b2f304afc")
+            var appConfig: DMPAppConfig = DMPAppConfig(appName: "Mini program name", appId: "wx92269e3b2f304afc")
             appConfig.isDebugMode = true
-            appConfig.updateManifestUrl = "https://example.com/jsapp/wx92269e3b2f304afc.json" // 可选：远程更新 manifest
+            appConfig.updateManifestUrl = "https://example.com/jsapp/wx92269e3b2f304afc.json" // optional: remote update manifest
             let app: DMPApp = manager.appWithConfig(appConfig: appConfig)
 
-            // 设置导航
+            // Set up navigation
             app.getNavigator()!.setup(navigationController: navController)
 
-            // 启动小程序
+            // Launch the mini program
             Task { @MainActor in
                 let launchConfig: DMPLaunchConfig = DMPLaunchConfig()
                 await app.launch(launchConfig: launchConfig)
@@ -132,7 +133,7 @@ struct ContentView: View {
 }
 ```
 
-卸载已安装包时，默认保留小程序 Storage 和持久文件；传入 `clearUserData: true` 才会一并清除：
+Uninstalling an installed package keeps mini program Storage and persistent files by default. Pass `clearUserData: true` to clear them as well:
 
 ```swift
 try await DMPAppManager.sharedInstance().uninstallMiniProgram(
@@ -140,49 +141,49 @@ try await DMPAppManager.sharedInstance().uninstallMiniProgram(
 )
 ```
 
-并发更新、待更新包清理和各端完整行为见[小程序包更新说明](../docs/MiniProgram-Update.md)。
+Concurrent updates, cleanup of packages waiting to be applied, and the full behavior on each platform are described in [Mini program package updates](../docs/MiniProgram-Update.md).
 
-#### 调试模式与 vConsole
+#### Debug mode and vConsole
 
-在启动前设置 `appConfig.isDebugMode = true`，可为指定小程序启用 vConsole。启用后，SDK 会在加载 pageFrame 时追加 `?vconsole=1`。SDK 的 Debug 构建还会在 iOS 16.4 及以上将 WKWebView 标为可检查，供 Safari Web Inspector 调试渲染层。
+Set `appConfig.isDebugMode = true` before launch to enable vConsole for a specific mini program. Once enabled, the SDK appends `?vconsole=1` while loading pageFrame. A Debug build of the SDK also marks the WKWebView as inspectable on iOS 16.4 and later, so Safari Web Inspector can debug the render layer.
 
-JSSDK 直接依赖 vConsole，并随 pageFrame 静态同步打包；只有检测到该启用标记时，pageFrame 才会在 render 初始化前同步初始化 vConsole。
+The JSSDK depends on vConsole directly and bundles it with pageFrame statically and synchronously. pageFrame initializes vConsole synchronously, before render initialization, only when that enable flag is detected.
 
-启用后，逻辑线程的 `console.log/info/warn/error/debug` 和 `wx.request` 请求记录会转发到 vConsole。`MiniProgram Storage` 是当前小程序 MMKV 缓存的编辑面板，通过原生 MMKV 快照读取，普通与加密存储用 `encrypted` 字段区分，支持以 JSON 新增、编辑值和确认删除，操作立即生效并重新读取 MMKV；也可点击 Refresh 手动刷新；vConsole 自带的 Storage 页仍显示 WebView 存储。未开启调试时不采集这些数据，目前不包含上传、下载和 WebSocket 流量。
+Once enabled, `console.log/info/warn/error/debug` from the logic thread and `wx.request` records are forwarded to vConsole. `MiniProgram Storage` is an editing panel for the current mini program's MMKV cache. It reads a native MMKV snapshot, distinguishes ordinary and encrypted storage with the `encrypted` field, supports adding, editing, and confirming deletion as JSON, applies each operation immediately, and reads MMKV again. Refresh can also be clicked to reload manually. vConsole's built-in Storage page still shows WebView storage. This data is not collected when debugging is off. Upload, download, and WebSocket traffic are not included yet.
 
 
-### 关闭小程序
+### Close a mini program
 
-当不再需要小程序时，可以关闭它：
+When the mini program is no longer needed, it can be closed:
 
 ```swift
 try await app.closeMiniProgram()
 
-// MainActor 上销毁全部小程序实例，保留持久化数据
+// On the MainActor, destroy every mini program instance and keep persistent data
 try await DMPAppManager.sharedInstance().destroyAllMiniPrograms()
 ```
 
-`closeMiniProgram()` 会先完成页面退出、App/Page 隐藏和可能存在的来源小程序恢复，再销毁运行时。`destroy()` 是底层资源回收入口，不应代替可见小程序的正常关闭。
+`closeMiniProgram()` finishes page exit, App/Page hide, and restoration of a source mini program when one exists, and then destroys the runtime. `destroy()` is the low-level resource-reclamation entry and should not replace a normal close of a visible mini program.
 
-## Objective-C 工程接入
+## Integrating an Objective-C project
 
-OC 工程也通过上面的 Swift Package Manager 步骤添加 **Dimina** product，不需要把宿主迁移为 Swift。以下示例要求 SDK 提供 `DMPObjC*` 接口；未提供这些类的旧版本需要先升级。
+An Objective-C project adds the **Dimina** product through the Swift Package Manager steps above. The host does not need to be migrated to Swift. The samples below require the SDK to provide the `DMPObjC*` interfaces. An older version that does not provide these classes needs to be upgraded first.
 
-在 `.m` 文件导入 SwiftPM 生成的模块（`Enable Modules (C and Objective-C)` 设为 `YES`，不需要宿主 Bridging Header）：
+Import the module SwiftPM generates in the `.m` file (`Enable Modules (C and Objective-C)` set to `YES`; the host does not need a Bridging Header):
 
 ```objc
 @import Dimina;
 ```
 
-在主线程创建实例，并接入宿主现有的 `UINavigationController`：
+Create the instance on the main thread and attach the host's existing `UINavigationController`:
 
 ```objc
 DMPObjCManager *manager = DMPObjCManager.shared;
 [manager setupWithApiNamespaces:@[]];
 DMPObjCAppConfig *config = [[DMPObjCAppConfig alloc]
-    initWithAppName:@"小程序名称" appId:@"wx92269e3b2f304afc"];
-config.isDebugMode = YES; // 按需开启，线上通常关闭
-// 没有内置包时，设置真实的远程 manifest 地址：
+    initWithAppName:@"Mini program name" appId:@"wx92269e3b2f304afc"];
+config.isDebugMode = YES; // turn on when needed; usually off in production
+// When there is no built-in package, set the real remote manifest URL:
 // config.updateManifestUrl = @"https://your-server/jsapp/wx92269e3b2f304afc.json";
 DMPObjCApp *app = [manager appWithConfig:config];
 [app setupWithNavigationController:self.navigationController];
@@ -192,47 +193,48 @@ launch.query = @{ @"from": @"objc-host" };
 launch.launchAnimated = @YES;
 [app launchWithConfig:launch completion:^(BOOL launched) {
     if (!launched) {
-        NSLog(@"小程序启动失败或有操作正在进行");
+        NSLog(@"Mini program launch failed or another operation is in progress");
     }
 }];
 ```
 
-- 宿主需持有 `DMPObjCApp`，后续可调用 `hideWithCompletion:` 保留后台实例、`closeWithCompletion:` 正常退出并销毁，或 `[manager destroyAllMiniProgramsWithCompletion:...]` 销毁全部实例。这些关闭接口的回调参数是 `NSError *`，成功为 `nil`，不会清除持久化用户数据。
-- 管理器和实例接口在主线程调用，异步完成回调也在主线程执行一次。启动返回 `YES` 表示原生启动路径成功，不代表 JS 页面已触发 `onReady`。
-- `appEntryPath`、`query`、`scene`、`referrerInfo` 等启动字段与 Swift 版本一致。可选布尔值使用 `NSNumber *`，`nil` 保留 SDK 默认值，显式关闭应传 `@NO`。启动配置在调用时复制，之后修改不会影响本次启动。
-- 首次启动前设置导航容器；同一实例再次进入时直接调用 `launchWithConfig:completion:`，避免重复重设导航栈。
-- 资源格式与 Swift 接入相同。使用远程 SPM 依赖时，可配置 `updateManifestUrl` 下载首包；内置包方式需随本地 SDK 的 `Resources/JsApp.bundle` 打包。当前 SPM 优先读取 SDK 自身的资源 bundle，不能仅把业务包放到宿主 bundle 并假定会覆盖它。
+- The host must hold `DMPObjCApp`. It can later call `hideWithCompletion:` to keep a background instance, `closeWithCompletion:` to exit normally and destroy it, or `[manager destroyAllMiniProgramsWithCompletion:...]` to destroy every instance. The callback argument of these close interfaces is `NSError *`. Success is `nil`. Persistent user data is not cleared.
+- Manager and instance interfaces are called on the main thread, and the asynchronous completion callback also runs once on the main thread. A launch return of `YES` means the native launch path succeeded. It does not mean the JS page has fired `onReady`.
+- Launch fields such as `appEntryPath`, `query`, `scene`, and `referrerInfo` match the Swift version. Optional booleans use `NSNumber *`. `nil` keeps the SDK default. To turn one off explicitly, pass `@NO`. The launch configuration is copied at the call, so later changes do not affect this launch.
+- Set the navigation container before the first launch. When the same instance is entered again, call `launchWithConfig:completion:` directly and do not reset the navigation stack again.
+- The resource format is the same as the Swift integration. With a remote SPM dependency, `updateManifestUrl` can be configured to download the first package. A built-in package must be packed with the local SDK's `Resources/JsApp.bundle`. Current SPM prefers the SDK's own resource bundle. Putting the business package only in the host bundle and assuming it overrides the SDK bundle does not work.
 
-可复制的完整控制器示例：[DMPExampleViewController.h](Examples/ObjectiveC/DMPExampleViewController.h)、[DMPExampleViewController.m](Examples/ObjectiveC/DMPExampleViewController.m)。把它们加入链接了 Dimina product 的 OC target，将控制器放入宿主导航栈，再从按钮调用 `openMiniProgram`。示例中的 appId 和资源/manifest 需替换成实际小程序。
+A complete controller sample that can be copied: [DMPExampleViewController.h](Examples/ObjectiveC/DMPExampleViewController.h) and [DMPExampleViewController.m](Examples/ObjectiveC/DMPExampleViewController.m). Add them to an Objective-C target that links the Dimina product, put the controller on the host navigation stack, and call `openMiniProgram` from a button. Replace the sample appId and the resource or manifest with the real mini program.
 
-可在仓库根目录运行 `bash iOS/Examples/ObjectiveC/verify.sh`，构建真实 SwiftPM SDK 并编译 arm64/x86_64 模拟器 OC 示例；这项检查不包含启动运行或真机验证。
+From the repository root, `bash iOS/Examples/ObjectiveC/verify.sh` builds the real SwiftPM SDK and compiles the arm64/x86_64 simulator Objective-C sample. That check does not include a launch run or device verification.
 
-此适配覆盖宿主启动与实例生命周期；Swift 扩展模块、地图 provider 等协议暂未通过此 OC facade 导出。
+This adapter covers host launch and instance lifecycle. Swift extension modules, the map provider, and similar protocols are not exported through this Objective-C facade yet.
 
-## 权限处理
+## Permissions
 
-如果小程序会使用相机、位置等系统能力，需要在 `Info.plist` 中添加对应的权限说明：
+If the mini program uses system capabilities such as the camera or location, add the matching permission descriptions to `Info.plist`:
 
 ```xml
 <key>NSCameraUsageDescription</key>
-<string>小程序需要使用您的相机</string>
+<string>This mini program needs to use your camera</string>
 <key>NSLocationWhenInUseUsageDescription</key>
-<string>小程序需要使用您的位置信息</string>
+<string>This mini program needs to use your location</string>
 ```
 
 
-## 示例项目
+## Sample project
 
-运行命令：
+Run:
+
 ```bash
 open iOS/dimina.xcodeproj
 ```
 
-使用 Xcode 打开 `dimina.xcodeproj` 可以查看示例项目。示例工程构建前会执行 `copy-shared-resources.sh`，将根目录 `shared/jsapp` 和 `shared/jssdk` 中的资源同步到 `iOS/dimina/Resources`。
+Opening `dimina.xcodeproj` in Xcode shows the sample project. Before the sample project builds, it runs `copy-shared-resources.sh` and syncs resources from the root `shared/jsapp` and `shared/jssdk` into `iOS/dimina/Resources`.
 
-## 运行测试
+## Running tests
 
-在 Xcode 中选择已安装的 iOS 模拟器，再执行 **Product > Test**。命令行可先用 `xcrun simctl list devices available` 获取设备标识，在仓库根目录运行：
+Select an installed iOS simulator in Xcode, then run **Product > Test**. From the command line, get a device identifier with `xcrun simctl list devices available` first, then run this from the repository root:
 
 ```bash
 xcodebuild test \
@@ -242,10 +244,10 @@ xcodebuild test \
   -resultBundlePath /tmp/DiminaTests.xcresult
 ```
 
-GitHub Actions 固定使用 macOS 26 和 Xcode 26.5，并选择与 iOS Simulator SDK 主次版本一致的 runtime。缺少对应模拟器时会创建或安装，等待启动完成后再执行完整测试，不会回退到旧 runtime。
+GitHub Actions pins macOS 26 and Xcode 26.5, and selects a runtime whose major and minor versions match the iOS Simulator SDK. If the matching simulator is missing, it is created or installed, the test waits until startup finishes, and then the full test runs. It does not fall back to an older runtime.
 
-### 模拟器的 JavaScriptCore 兼容性
+### JavaScriptCore compatibility on the simulator
 
-部分模拟器 runtime 的 JavaScriptCore 地址处理差异可能导致 PAG 重复播放时在 `JSRopeString::resolveToBuffer` 或 JSC 编译线程崩溃。出现此类问题时，应保留完整指针、崩溃指令和 runtime 版本，并用同一构建产物检查 runtime 兼容性。
+Address-handling differences in JavaScriptCore on some simulator runtimes can crash in `JSRopeString::resolveToBuffer` or on a JSC compiler thread when PAG plays repeatedly. If that happens, keep the full pointer, the crashing instruction, and the runtime version, and check runtime compatibility with the same build artifact.
 
-选择 runtime 后需检查 PAG 的两种传输方式、像素结果和完整播放流程。模拟器的兼容性限制不改变 SDK 的最低 iOS 支持版本。
+After choosing a runtime, check both PAG transfer modes, the pixel result, and the full playback flow. A simulator compatibility limit does not change the SDK's minimum supported iOS version.

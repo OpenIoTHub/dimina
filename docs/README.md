@@ -1,85 +1,86 @@
-# Dimina 文档中心
+# Dimina documentation
+[简体中文](README.zh-CN.md)
 
-Dimina（星河小程序）由 DMCC 编译器、逻辑层与渲染层运行时、内置组件，以及 Android、iOS、Harmony、Web 和桌面容器组成。本目录用于解释这些模块如何协作，并提供能力边界、生命周期和小程序包更新等专题说明。
+Dimina is made up of the DMCC compiler, the logic-layer and render-layer runtimes, built-in components, and containers for Android, iOS, Harmony, Web, and desktop. This directory explains how those modules work together, and it collects topical notes on capability boundaries, lifecycle, and mini program package updates.
 
-> 如果你只想运行示例，请先回到[项目首页](../README.md#最快上手)。这里更适合准备接入 SDK、排查跨端差异或参与框架开发的读者。
+> If you only want to run the samples, go back to the [project home](../README.md#quick-start) first. This directory is for readers who are preparing to integrate the SDK, investigating cross-platform differences, or working on the framework.
 
-## 按目标开始
+## Start from a goal
 
-| 你的目标 | 建议先读 | 接下来 |
+| Your goal | Read this first | Then |
 | --- | --- | --- |
-| 了解 Dimina 如何工作 | [架构总览](./Architecture-Diagram.md) | [实现细节](./Architecture-Details.md) |
-| 在 Electron / Tauri / Qt / .NET 中打开小程序 | [桌面客户端接入](./Desktop-Integration.md) | [独立窗口 SDK](../desktop/sdk/README.md) |
-| 构建桌面端小程序宿主 | [桌面容器](../desktop/README.md) | 构建、运行与宿主能力 |
-| 在 Web 用自有模型生成小程序 | [Web AI 小程序生成](./AI-MiniProgram-Web.md) | 本地编译、隔离预览与模型协议 |
-| 判断某项能力是否可用 | [能力参考](./API-Reference.md) | 对应平台的 SDK 接入文档 |
-| 排查接入失败、调试多端问题或贴合宿主外观 | [小程序接入与排查](./Integration-Troubleshooting.md) | 对应平台的调试入口 |
-| 查看框架行为与适用范围 | [运行时行为参考](./Runtime-Behavior-Review.md) | 编译、组件、存储与网络契约 |
-| 从 Flutter 宿主启动小程序 | [Flutter 宿主接入](./Flutter-Integration.md) | [Android/iOS/Harmony 示例工程](../examples/flutter/README.md) |
-| 排查页面或组件初始化时序 | [生命周期](./Architecture-Lifecycle.md) | `service` / `render` 运行时源码与测试 |
-| 接入多小程序切换与后台保留 | [多小程序运行](./Multi-Mini-Program.md) | 跨小程序导航 API 与各端 AppManager |
-| 编译和运行微信小游戏 | [微信小游戏运行](./Mini-Game.md) | `game.js`、Canvas 与三端运行类型透传 |
-| 在 Harmony 调试逻辑层 JavaScript | [Harmony JavaScript 断点调试](./JavaScript-Debugging.md) | DMCC source map 与 QuickJS attach |
-| 排查 Canvas 节点、绘制顺序、内存限制或导出生命周期 | [Canvas 运行架构](./canvas-architecture.md) | compiler、service / render 与三端 native 导出实现 |
-| 接入 libpag、加载 Wasm 或逐帧解码视频 | [WXWebAssembly](./WXWebAssembly.md) | [视频解码](./VideoDecoder.md)、包内 Brotli 读取与逻辑层 WebGL Canvas |
-| 接入内置包或远程更新 | [小程序包更新](./MiniProgram-Update.md) | 对应平台的 Bundle Loader 实现 |
-| 接入地图、选择地图服务商及配置 Key | [地图接入](./Map-Integration.md) | provider 接口、平台差异与最小示例 |
-| 扩展 Android 原生组件的承载方式 | [原生组件承载后端](./Native-Component-Backend.md) | 后端工厂、布局/触摸、生命周期与同层限制 |
-| 在页面内嵌入 H5 卡片、表单或图表 | [web-view 局部嵌入（Dimina 扩展）](./Web-View.md) | embedded 扩展属性、CSS 尺寸、滚动与消息通道 |
-| 查看 WebSocket API、事件与平台限制 | [WebSocket 能力](./websocket-architecture.md) | 对应平台的 Manager 与校验源码 |
-| 排查点击、长按或 `label` 激活的行为 | [触摸事件与手势](./touch-event-architecture.md) | `components` 的手势与组件源码 |
-| 参与前端框架开发 | [前端工程说明](../fe/README.md) | [贡献指南](../CONTRIBUTING.md) |
+| Understand how Dimina works | [Architecture overview](./Architecture-Diagram.md) | [Implementation details](./Architecture-Details.md) |
+| Open a mini program in Electron / Tauri / Qt / .NET | [Desktop client integration](./Desktop-Integration.md) | [Standalone window SDK](../desktop/sdk/README.md) |
+| Build a desktop mini program host | [Desktop container](../desktop/README.md) | Build, run, and host capabilities |
+| Generate a mini program on the Web with your own model | [Web AI mini program generation](./AI-MiniProgram-Web.md) | Local compilation, isolated preview, and the model protocol |
+| Decide whether a capability is available | [Capability reference](./API-Reference.md) | The SDK integration guide for that platform |
+| Investigate a failed integration, debug a multi-platform issue, or match the host's appearance | [Mini program integration and troubleshooting](./Integration-Troubleshooting.md) | The debug entry for that platform |
+| Review framework behavior and where it applies | [Runtime behavior reference](./Runtime-Behavior-Review.md) | Compilation, component, storage, and network contracts |
+| Launch a mini program from a Flutter host | [Flutter host integration](./Flutter-Integration.md) | [Android/iOS/Harmony sample projects](../examples/flutter/README.md) |
+| Investigate page or component initialization order | [Lifecycle](./Architecture-Lifecycle.md) | `service` / `render` runtime source and tests |
+| Integrate multi-mini-program switching and background retention | [Running multiple mini programs](./Multi-Mini-Program.md) | Cross-mini-program navigation APIs and each platform's AppManager |
+| Compile and run a WeChat mini game | [Running WeChat mini games](./Mini-Game.md) | `game.js`, Canvas, and runtime-type propagation on the three platforms |
+| Debug logic-layer JavaScript on Harmony | [Harmony JavaScript breakpoint debugging](./JavaScript-Debugging.md) | DMCC source maps and QuickJS attach |
+| Investigate Canvas nodes, draw order, memory limits, or export lifecycle | [Canvas runtime architecture](./canvas-architecture.md) | compiler, service / render, and the three native export implementations |
+| Integrate libpag, load Wasm, or decode video frame by frame | [WXWebAssembly](./WXWebAssembly.md) | [Video decoding](./VideoDecoder.md), in-package Brotli reads, and logic-layer WebGL Canvas |
+| Integrate a built-in package or a remote update | [Mini program package updates](./MiniProgram-Update.md) | The Bundle Loader implementation on that platform |
+| Integrate maps, choose a map provider, and configure a key | [Map integration](./Map-Integration.md) | Provider interfaces, platform differences, and a minimal sample |
+| Extend how Android native components are hosted | [Native component hosting backends](./Native-Component-Backend.md) | Backend factory, layout and touch, lifecycle, and same-layer limits |
+| Embed an H5 card, form, or chart inside a page | [Partial web-view embedding (Dimina extension)](./Web-View.md) | The embedded extension attribute, CSS size, scrolling, and the message channel |
+| Review the WebSocket API, events, and platform limits | [WebSocket capabilities](./websocket-architecture.md) | The Manager and validation source on that platform |
+| Investigate tap, long-press, or `label` activation behavior | [Touch events and gestures](./touch-event-architecture.md) | Gesture and component source in `components` |
+| Work on the frontend framework | [Frontend project guide](../fe/README.md) | [Contribution guide](../CONTRIBUTING.md) |
 
-## 核心阅读路径
+## Core reading path
 
-1. [架构总览](./Architecture-Diagram.md)：从源码、编译产物到各端容器的运行链路。
-2. [实现细节](./Architecture-Details.md)：编译器产物结构、双线程模型、通信通道与页面容器。
-3. [生命周期](./Architecture-Lifecycle.md)：App、页面和组件的关键调用时机与约束。
-4. [能力参考](./API-Reference.md)：模板标签、内置组件、API 和扩展 Bridge 的支持状态。
-5. [多小程序运行](./Multi-Mini-Program.md)：多运行时登记、前后台切换、返回协议与保留边界。
-6. [微信小游戏运行](./Mini-Game.md)：小游戏工程识别、编译产物、Canvas 入口和当前边界。
-7. [Canvas 运行架构](./canvas-architecture.md)：legacy / node / 小游戏入口、DOM 归属、操作队列、内存预算与导出生命周期。
-8. [小程序包更新](./MiniProgram-Update.md)：内置包、远程 manifest、校验、安装与 `wx.getUpdateManager()`。
-9. [WebSocket 能力](./websocket-architecture.md)：公开 API、`SocketTask` 方法、事件数据、连接规则与平台限制。
-10. [触摸事件与手势](./touch-event-architecture.md)：手势事件的合成规则、传播与 `catch`、`label` 激活和容器事件归属。
-11. [Harmony JavaScript 断点调试](./JavaScript-Debugging.md)：QuickJS attach、虚拟脚本路径与 source map 配置。
+1. [Architecture overview](./Architecture-Diagram.md): the path from source and compiled output to each platform's container.
+2. [Implementation details](./Architecture-Details.md): compiler output layout, the two-thread model, communication channels, and the page container.
+3. [Lifecycle](./Architecture-Lifecycle.md): when App, page, and component calls happen, and the constraints around them.
+4. [Capability reference](./API-Reference.md): support status for template tags, built-in components, APIs, and extension bridges.
+5. [Running multiple mini programs](./Multi-Mini-Program.md): registering multiple runtimes, foreground and background switching, the return protocol, and retention boundaries.
+6. [Running WeChat mini games](./Mini-Game.md): recognizing a mini game project, compiled output, the Canvas entry, and the current boundaries.
+7. [Canvas runtime architecture](./canvas-architecture.md): legacy / node / mini game entries, DOM ownership, the operation queue, the memory budget, and export lifecycle.
+8. [Mini program package updates](./MiniProgram-Update.md): built-in packages, the remote manifest, verification, installation, and `wx.getUpdateManager()`.
+9. [WebSocket capabilities](./websocket-architecture.md): the public API, `SocketTask` methods, event data, connection rules, and platform limits.
+10. [Touch events and gestures](./touch-event-architecture.md): how gesture events are synthesized, propagation and `catch`, `label` activation, and which container an event belongs to.
+11. [Harmony JavaScript breakpoint debugging](./JavaScript-Debugging.md): QuickJS attach, virtual script paths, and source map configuration.
 
-## 平台接入
+## Platform integration
 
-| 平台 | 逻辑执行环境 | 视图容器 | 接入文档 |
+| Platform | Logic execution environment | View container | Integration guide |
 | --- | --- | --- | --- |
 | Android | QuickJS | Android WebView | [Android SDK](../android/README.md) |
 | iOS | JavaScriptCore | WKWebView | [iOS SDK](../iOS/README.md) |
 | Harmony | QuickJS | Harmony WebView | [Harmony SDK](../harmony/dimina/README.md) |
-| Web | Web Worker | Browser | [前端框架与容器](../fe/README.md) |
-| 桌面（macOS / Windows / Linux） | Web Worker | 系统 WebView | [独立窗口 SDK](../desktop/sdk/README.md) |
+| Web | Web Worker | Browser | [Frontend framework and container](../fe/README.md) |
+| Desktop (macOS / Windows / Linux) | Web Worker | System WebView | [Standalone window SDK](../desktop/sdk/README.md) |
 
-Flutter 应用通过原生全屏容器接入三端 SDK，参见 [Flutter 宿主接入](./Flutter-Integration.md)。
+A Flutter application integrates the three native SDKs through the native full-screen container. See [Flutter host integration](./Flutter-Integration.md).
 
-## 仓库模块
+## Repository modules
 
 ```text
 dimina/
-├── fe/          # DMCC、service、render、组件和 Web 容器
-├── android/     # Android SDK、QuickJS 引擎与示例
-├── iOS/         # iOS SDK 与示例
-├── harmony/     # Harmony SDK 与示例
-├── desktop/     # 桌面运行时与 Electron / Tauri / Qt / .NET 调用库
-├── shared/      # 各原生端共享的小程序包与 JS SDK
-├── docs/        # 架构、能力和机制文档
-└── static/      # README 与文档引用的图片
+├── fe/          # DMCC, service, render, components, and the Web container
+├── android/     # Android SDK, QuickJS engine, and samples
+├── iOS/         # iOS SDK and samples
+├── harmony/     # Harmony SDK and samples
+├── desktop/     # Desktop runtime and Electron / Tauri / Qt / .NET bindings
+├── shared/      # Mini program packages and the JS SDK shared by the native hosts
+├── docs/        # Architecture, capability, and mechanism notes
+└── static/      # Images referenced by the README and the docs
 ```
 
-## 文档约定
+## Documentation conventions
 
-- 文档中的“逻辑层”指运行小程序业务逻辑与生命周期的 service runtime；“渲染层”指 Vue 驱动的 render runtime。
-- `publish` 用于逻辑层和渲染层之间经容器转发的消息；`invoke` 用于逻辑层或渲染层调用容器能力。
-- 能力表表示仓库当前确认的实现状态，不等同于微信小程序完整能力集合；业务代码仍应使用 `wx.canIUse()` 做运行时保护。
-- 编译产物目录中的根 `config.json` 是宿主包元数据；`main/app-config.json` 是 DMCC 根据小程序配置生成的运行时配置，两者职责不同。
+- In these documents, "logic layer" means the service runtime that runs mini program business logic and lifecycle. "Render layer" means the Vue-driven render runtime.
+- `publish` is a message forwarded by the container between the logic layer and the render layer. `invoke` is a call from the logic layer or the render layer into a container capability.
+- Capability tables record the implementation status currently confirmed in this repository. They are not the full WeChat Mini Program capability set. Business code should still guard calls at runtime with `wx.canIUse()`.
+- The root `config.json` in a compiled-output directory is host package metadata. `main/app-config.json` is the runtime configuration DMCC generates from the mini program configuration. The two files have different jobs.
 
-## 本地验证
+## Local verification
 
-前端文档涉及的命令以 `fe/` 为工作目录：
+Commands mentioned by the frontend documents use `fe/` as the working directory:
 
 ```sh
 cd fe
@@ -89,7 +90,7 @@ pnpm test
 pnpm lint
 ```
 
-提交文档变更前，请至少确认相对链接有效、示例路径与当前仓库一致，并在修改能力表后运行：
+Before submitting a documentation change, at least confirm that relative links work and that sample paths match the current repository. After editing a capability table, run:
 
 ```sh
 cd fe
@@ -97,4 +98,4 @@ pnpm --filter compiler sync:compat
 git diff -- packages/compiler/src/common/compatibility-reference.js
 ```
 
-确认生成文件的变化与能力表一致；如果能力名称没有变化，生成文件应保持不变。该检查用于核对编译器兼容性提示和[能力参考](./API-Reference.md)是否同步。
+Confirm that the generated file changed in step with the capability table. If capability names did not change, the generated file should stay unchanged. This check compares the compiler's compatibility hints with the [capability reference](./API-Reference.md).

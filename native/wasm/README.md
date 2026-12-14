@@ -1,4 +1,5 @@
 # Native Wasm bindings
+[简体中文](README.zh-CN.md)
 
 `dimina_wasm.cpp` bridges the vendored WAMR interpreter to QuickJS and JavaScriptCore. `dimina_wasm_install` runs before the Service SDK loads, and `dimina_wasm_dispose` runs on the same JS thread before its context is destroyed. The public JS wrapper is `fe/packages/service/src/core/webassembly.js`; the supported contract and integration example are in [WXWebAssembly](../../docs/WXWebAssembly.md).
 

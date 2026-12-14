@@ -1,6 +1,7 @@
-# 容器公共 UI
+# Shared container UI
+[简体中文](README.zh-CN.md)
 
-Web 演示与桌面宿主共用应用列表的 DOM、搜索过滤、加载/空态、打开状态及 Logo 处理。宿主负责提供目录和操作，不依赖手机壳、浏览器路由、AI 工作区或 MyGo。
+The Web demo and desktop hosts share the app-list DOM, search filtering, loading and empty states, open state, and logo handling. The host provides the catalog and the actions. This package does not depend on the phone shell, browser routing, the AI workspace, or MyGo.
 
 ```js
 import { AppListView, getAppInfo } from '@dimina/container-ui'
@@ -11,7 +12,7 @@ const list = new AppListView({
   onOpen: app => host.openApp(app.appId),
   refreshable: true,
   action: {
-    label: '导入小程序',
+    label: 'Import mini program',
     onClick: () => host.importApp(),
     refreshAfter: true,
   },
@@ -20,6 +21,6 @@ mount.appendChild(list.el)
 await list.refresh()
 ```
 
-`setExtraApps()` 提供置顶的本地生成项目；`generated: true` 的条目显示生成项目标识，打开动作仍交给宿主。操作返回 `false` 表示取消，`refreshAfter` 不会刷新目录；异常在列表中显示。宿主移除整个视图时调用 `destroy()`，解除事件监听并忽略未完成的异步结果。
+`setExtraApps()` supplies locally generated projects pinned to the top. Entries with `generated: true` show a generated-project marker. The open action is still left to the host. An action that returns `false` means cancel, and `refreshAfter` does not refresh the catalog. Errors are shown in the list. When the host removes the whole view, call `destroy()` to detach event listeners and ignore unfinished async results.
 
-共享样式只包含组件基本结构与交互状态。手机模拟器的缩放、顶部状态栏以及桌面窗口的字号、间距由各宿主样式配置。此包为工作区内部源码包，由宿主 Vite 构建内联，不单独发布。
+Shared styles cover only the component's basic structure and interaction states. Phone-simulator scaling, the top status bar, and the desktop window's type size and spacing come from each host's own styles. This package is an internal workspace source package. The host Vite build inlines it, and it is not published on its own.

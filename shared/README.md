@@ -1,10 +1,11 @@
-# Dimina 共享资源
+# Dimina shared resources
+[简体中文](README.zh-CN.md)
 
-`shared/` 保存仓库示例工程共同使用的小程序包和 JSSDK 产物。Android、iOS 与 Harmony 在构建时从这里复制资源，避免在三个平台目录中维护重复文件。
+`shared/` holds the mini program packages and JSSDK output used by the repository's sample projects. Android, iOS, and Harmony copy resources from here at build time, so the same files are not maintained separately in the three platform directories.
 
-这套目录是 Dimina 仓库的资源源文件，不是业务宿主必须采用的发布结构。接入方可以按各平台 README 将固定版本的资源放入自己的工程，或接入单独的包管理流程。
+This directory is the resource source for the Dimina repository. It is not a release layout that a product host must adopt. Integrators can place a fixed version of the resources in their own project as described in each platform README, or connect a separate package-management flow.
 
-## 目录结构
+## Directory layout
 
 ```text
 shared/
@@ -17,12 +18,12 @@ shared/
     └── main.zip
 ```
 
-- `jsapp/`：编译后的小程序包。每个目录以 `appId` 命名，并包含包配置和同名 zip。
-- `jssdk/`：Service、Render 与相关前端运行时的打包产物。
+- `jsapp/`: compiled mini program packages. Each directory is named with an `appId` and contains the package configuration and a zip of the same name.
+- `jssdk/`: packaged output of Service, Render, and the related frontend runtime.
 
-## 生成资源
+## Generate resources
 
-在 `fe/` 安装依赖并完成编译后运行：
+After installing dependencies and finishing compilation in `fe/`, run:
 
 ```sh
 cd fe
@@ -32,21 +33,21 @@ pnpm generate:app
 pnpm generate:sdk
 ```
 
-`generate:app` 会更新 `shared/jsapp`，`generate:sdk` 会更新 `shared/jssdk`。两个命令都会递增对应资源的版本号；只验证前端代码时，不要无意提交生成资源的版本变化。
+`generate:app` updates `shared/jsapp`. `generate:sdk` updates `shared/jssdk`. Both commands increment the version of the corresponding resource. When you are only verifying frontend code, do not accidentally commit version changes in the generated resources.
 
-## 各端复制位置
+## Where each platform copies resources
 
-| 平台 | 小程序资源 | JSSDK 资源 | 仓库内复制入口 |
+| Platform | Mini program resources | JSSDK resources | Copy entry in the repository |
 | --- | --- | --- | --- |
-| Android | `android/app/src/main/assets/jsapp/` | `android/dimina/src/main/assets/jssdk/` | `copySharedJsappToAssets`、`copySharedJssdkToAssets` Gradle 任务 |
-| iOS | `iOS/dimina/Resources/JsApp.bundle/` | `iOS/dimina/Resources/JsSdk.bundle/` | Xcode Build Phase 调用 `iOS/copy-shared-resources.sh` |
-| Harmony | `harmony/entry/src/main/resources/rawfile/jsapp/` | `harmony/dimina/src/main/resources/rawfile/jssdk/` | `harmony/hvigorfile.ts` 配置阶段回调 |
+| Android | `android/app/src/main/assets/jsapp/` | `android/dimina/src/main/assets/jssdk/` | `copySharedJsappToAssets` and `copySharedJssdkToAssets` Gradle tasks |
+| iOS | `iOS/dimina/Resources/JsApp.bundle/` | `iOS/dimina/Resources/JsSdk.bundle/` | Xcode Build Phase runs `iOS/copy-shared-resources.sh` |
+| Harmony | `harmony/entry/src/main/resources/rawfile/jsapp/` | `harmony/dimina/src/main/resources/rawfile/jssdk/` | configuration-phase callback in `harmony/hvigorfile.ts` |
 
-这些复制入口已经配置在仓库示例工程中，无需再次手动添加 Build Phase 或构建任务。
+These copy entries are already configured in the repository's sample projects. There is no need to add the Build Phase or build tasks again by hand.
 
-## 添加小程序包
+## Add a mini program package
 
-新增包时，在 `shared/jsapp/` 下创建以 `appId` 命名的目录：
+To add a package, create a directory named with the `appId` under `shared/jsapp/`:
 
 ```text
 shared/jsapp/wx92269e3b2f304afc/
@@ -54,4 +55,4 @@ shared/jsapp/wx92269e3b2f304afc/
 └── wx92269e3b2f304afc.zip
 ```
 
-`config.json` 中的 `appId` 必须与目录名和 zip 文件名一致。更新已有包时还要递增 `versionCode`，否则原生 SDK 可能继续使用沙盒中的旧版本。
+The `appId` in `config.json` must match the directory name and the zip file name. When updating an existing package, also increment `versionCode`. Otherwise the native SDK may keep using the old version already in the sandbox.

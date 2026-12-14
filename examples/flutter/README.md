@@ -1,20 +1,21 @@
-# Dimina Flutter 接入示例
+# Dimina Flutter integration sample
+[简体中文](README.zh-CN.md)
 
-该工程展示 Flutter 宿主如何通过统一 `MethodChannel` 接入仓库内的 Dimina Android、iOS 和 Harmony SDK。它使用原生全屏容器，不使用 `PlatformView`。
+This project shows how a Flutter host connects to the repository's Dimina Android, iOS, and Harmony SDKs through one `MethodChannel`. It uses the native full-screen container. It does not use `PlatformView`.
 
-## 工程关系
+## Project layout
 
-- Dart 通道：`lib/dimina_host.dart`
-- Android 宿主：`android/app/src/main/kotlin/.../MainActivity.kt`
-- iOS 宿主：`ios/Runner/AppDelegate.swift`
-- Harmony 宿主：`ohos/entry/src/main/ets/`
-- 示例小程序：仓库根目录 `shared/jsapp/`
+- Dart channel: `lib/dimina_host.dart`
+- Android host: `android/app/src/main/kotlin/.../MainActivity.kt`
+- iOS host: `ios/Runner/AppDelegate.swift`
+- Harmony host: `ohos/entry/src/main/ets/`
+- Sample mini programs: `shared/jsapp/` at the repository root
 
-Android、iOS 和 Harmony 均通过相对路径依赖当前仓库源码，适合验证正在开发的 SDK。复制到独立业务仓库时，请按各端 README 换成固定版本依赖，并把小程序资源放入业务工程对应目录。
+Android, iOS, and Harmony all depend on the current repository source through relative paths, which is suitable for verifying an SDK that is still in development. When copying this into a separate product repository, switch to a fixed-version dependency as described in each platform README, and place the mini program resources in the corresponding directory of the product project.
 
-## 应用图标
+## App icon
 
-源图位于 `assets/app_icon.png`；如需重新生成各端尺寸，请在 macOS 仓库根目录执行：
+The source image is `assets/app_icon.png`. To regenerate the per-platform sizes, run this from the repository root on macOS:
 
 ```bash
 swift examples/flutter/tool/generate_app_icons.swift
@@ -22,7 +23,7 @@ swift examples/flutter/tool/generate_app_icons.swift
 
 ## Android
 
-要求 Flutter 3.47.1+、Java 17、Android API 26+ 和 ARM64 设备：
+Requires Flutter 3.47.1+, Java 17, Android API 26+, and an ARM64 device:
 
 ```bash
 cd examples/flutter
@@ -30,11 +31,11 @@ flutter pub get
 flutter run -d <android-device-id>
 ```
 
-Gradle 将仓库的 `shared/` 作为只读 assets 根目录，因此小程序保持在 `jsapp/<appId>/`，并通过 composite build 使用 `android/dimina`。
+Gradle treats the repository `shared/` directory as a read-only assets root, so mini programs stay at `jsapp/<appId>/`. The Android SDK is consumed through a composite build of `android/dimina`.
 
 ## iOS
 
-Dimina SDK 支持 iOS 14+；当前 Flutter 3.47 模板的 Runner 部署目标是 iOS 15，并使用 Xcode 16+。Runner 与 Dimina 源码均以 Swift 5 language mode 编译：
+The Dimina SDK supports iOS 14+. The Runner deployment target in the current Flutter 3.47 template is iOS 15, and it uses Xcode 16+. Both Runner and the Dimina source compile in Swift 5 language mode:
 
 ```bash
 cd examples/flutter
@@ -42,26 +43,26 @@ flutter pub get
 flutter run -d <ios-device-or-simulator-id>
 ```
 
-Runner 通过本地 Swift Package 引用仓库根目录。包内已携带 `JsApp.bundle`；真机运行前需要在 Xcode 配置业务团队签名。示例 `Info.plist` 提供了常用能力的权限文案，生产应用应按实际使用范围删减并本地化。
+Runner references the repository root through a local Swift package. The package already carries `JsApp.bundle`. Before running on a device, configure the product team signing in Xcode. The sample `Info.plist` includes permission copy for commonly used capabilities. A production app should trim that copy to what it actually uses and localize it.
 
 ## Harmony
 
-Harmony 端必须使用支持 OHOS/Harmony 的 Flutter SDK；标准 Flutter stable 不会生成 `flutter.har`：
+The Harmony target must use a Flutter SDK that supports OHOS/Harmony. Standard Flutter stable does not generate `flutter.har`:
 
 ```bash
-# 先把 PATH 切换到 OpenHarmony-SIG/Harmony Flutter SDK
+# Point PATH at the OpenHarmony-SIG/Harmony Flutter SDK first
 cd examples/flutter
 flutter pub get
 flutter run -d <harmony-device-id>
 ```
 
-OHOS Flutter 工具会生成 `ohos/har/flutter.har`、Flutter assets 和插件注册文件。示例的 ArkTS 工程通过本地 ohpm 依赖使用 `harmony/dimina`，Hvigor 构建时从 `shared/jsapp` 同步小程序包。首次运行前还需在 DevEco Studio 配置签名。
+The OHOS Flutter tools generate `ohos/har/flutter.har`, Flutter assets, and the plugin registration files. The sample ArkTS project depends on `harmony/dimina` through a local ohpm dependency. Hvigor syncs mini program packages from `shared/jsapp` during the build. Configure signing in DevEco Studio before the first run.
 
-## 验收路径
+## Acceptance path
 
-1. 打开默认 `wx92269e3b2f304afc`。
-2. 从小程序胶囊关闭并返回 Flutter 页面。
-3. 再次打开，然后使用 Flutter 页的“关闭小程序”按钮验证宿主主动关闭。
-4. 切换前后台，确认 Flutter 没有重复转发 App/Page 生命周期。
+1. Open the default `wx92269e3b2f304afc`.
+2. Close it from the mini program capsule and return to the Flutter page.
+3. Open it again, then use the Flutter page's Close mini program button (labeled "关闭小程序") to verify that the host can close it.
+4. Switch between foreground and background, and confirm that Flutter does not forward App/Page lifecycle events more than once.
 
-更完整的资源、生命周期和生产接入边界见 [`../../docs/Flutter-Integration.md`](../../docs/Flutter-Integration.md)。
+Resources, lifecycle, and production integration boundaries are covered in [`../../docs/Flutter-Integration.md`](../../docs/Flutter-Integration.md).
